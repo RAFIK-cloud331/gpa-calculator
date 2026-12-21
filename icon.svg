@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="36" y1="36" x2="476" y2="476" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#0891B2" />
+    </linearGradient>
+  </defs>
+  <!-- خلفية كاملة متوافقة مع القص الدائري والمربع في الهواتف (maskable) -->
+  <rect width="512" height="512" fill="url(#bgGrad)" />
+  <!-- شاشة الحاسبة -->
+  <rect x="108" y="96" width="296" height="96" rx="28" fill="#0B1120" fill-opacity="0.92" />
+  <circle cx="356" cy="144" r="14" fill="#38BDF8" />
+  <!-- أزرار متناسقة -->
+  <rect x="108" y="224" width="82" height="72" rx="20" fill="#FFFFFF" fill-opacity="0.94" />
+  <rect x="215" y="224" width="82" height="72" rx="20" fill="#FFFFFF" fill-opacity="0.74" />
+  <rect x="322" y="224" width="82" height="192" rx="22" fill="#0B1120" fill-opacity="0.86" />
+  <rect x="108" y="320" width="82" height="96" rx="20" fill="#FFFFFF" fill-opacity="0.74" />
+  <rect x="215" y="320" width="82" height="96" rx="20" fill="#FFFFFF" fill-opacity="0.94" />
+</svg>
