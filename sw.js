@@ -1,8 +1,9 @@
-const CACHE_NAME = 'gpa-calc-pwa-v1';
+const CACHE_NAME = 'gpa-calc-pwa-v2';
 const ASSETS_TO_CACHE = [
   '/gpa-calculator/',
   '/gpa-calculator/index.html',
-  '/gpa-calculator/manifest.json'
+  '/gpa-calculator/manifest.json',
+  '/gpa-calculator/icon.svg'
 ];
 
 // تثبيت عامل الخدمة وتخزين الملفات الأساسية
