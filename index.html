@@ -1,0 +1,2411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPA CALCULATOR — حاسبة المعدل الجامعي</title>
+  <meta name="description" content="حاسبة المعدل الجامعي (LMD) لجميع التخصصات والسداسيات: تدعم حساب TD/TP/Exam بنسب مرنة، المواد الثلاثية، الاستدراك، مشاركة قائمة المواد، والنسخ الاحتياطي." />
+  <meta name="theme-color" content="#0b1120" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="GPA CALCULATOR — حاسبة المعدل الجامعي" />
+  <meta property="og:description" content="حاسبة معدل جامعي شاملة لجميع التخصصات والسداسيات (LMD) مع نسب تقييم مرنة ووضع الاستدراك." />
+  <meta property="og:locale" content="ar_DZ" />
+  <meta property="og:url" content="https://YOUR-SITE.netlify.app/" />
+  <meta property="og:image" content="https://YOUR-SITE.netlify.app/og-image.png" />
+  <meta property="og:image:secure_url" content="https://YOUR-SITE.netlify.app/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="GPA CALCULATOR — حاسبة المعدل الجامعي" />
+  <meta name="twitter:description" content="حاسبة معدل جامعي شاملة لجميع التخصصات والسداسيات (LMD)." />
+  <meta name="twitter:image" content="https://YOUR-SITE.netlify.app/og-image.png" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563EB'/%3E%3Cstop offset='100%25' stop-color='%230891B2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='14' y='11' width='36' height='13' rx='4' fill='%230f172a'/%3E%3Crect x='14' y='29' width='9.5' height='9' rx='2.5' fill='%237C3AED'/%3E%3Crect x='27.25' y='29' width='9.5' height='9' rx='2.5' fill='%230891B2'/%3E%3Crect x='40.5' y='29' width='9.5' height='23' rx='2.5' fill='%232563EB' stroke='%23fff' stroke-opacity='0.35'/%3E%3Crect x='14' y='43' width='9.5' height='9' rx='2.5' fill='%23e2e8f0'/%3E%3Crect x='27.25' y='43' width='9.5' height='9' rx='2.5' fill='%23e2e8f0'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Card surfaces */
+    .card-surface {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+    }
+    .dark .card-surface {
+      background-color: #111827;
+      border-color: #293548;
+    }
+
+    /* Neutral gray grade inputs (ONLY small inner badges are colored) */
+    .input-neutral {
+      background-color: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      outline: none;
+    }
+    .input-neutral::placeholder {
+      color: #94a3b8;
+    }
+    .input-neutral:focus {
+      border-color: #64748b;
+      box-shadow: 0 0 0 2px rgba(100, 116, 139, 0.22);
+    }
+    .dark .input-neutral {
+      background-color: #1e293b;
+      border-color: #475569;
+      color: #f8fafc;
+    }
+    .dark .input-neutral::placeholder {
+      color: #64748b;
+    }
+    .dark .input-neutral:focus {
+      border-color: #94a3b8;
+      box-shadow: 0 0 0 2px rgba(148, 163, 184, 0.2);
+    }
+
+    .input-invalid {
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.22) !important;
+    }
+
+    /* Small Colored Type Badges */
+    .badge-exam { background-color: #2563EB; color: #ffffff; }
+    .badge-td   { background-color: #7C3AED; color: #ffffff; }
+    .badge-tp   { background-color: #0891B2; color: #ffffff; }
+    .badge-rat  { background-color: #475569; color: #ffffff; }
+
+    /* Soft Result Tints (Results ONLY) */
+    .res-pass {
+      background-color: rgba(16, 185, 129, 0.14);
+      color: #047857;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .dark .res-pass {
+      background-color: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.32);
+    }
+    .res-fail {
+      background-color: rgba(244, 63, 94, 0.12);
+      color: #be123c;
+      border: 1px solid rgba(244, 63, 94, 0.28);
+    }
+    .dark .res-fail {
+      background-color: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+      border: 1px solid rgba(251, 113, 133, 0.32);
+    }
+    .res-neutral {
+      background-color: #f1f5f9;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+    }
+    .dark .res-neutral {
+      background-color: #1e293b;
+      color: #94a3b8;
+      border: 1px solid #334155;
+    }
+
+    /* Undo toast progress animation */
+    @keyframes shrinkBar {
+      from { width: 100%; }
+      to   { width: 0%; }
+    }
+    .undo-bar-anim {
+      animation: shrinkBar 7s linear forwards;
+    }
+
+    /* Adaptive compact tweak for shorter laptop screens */
+    @media (min-width: 1024px) and (max-height: 760px) {
+      .desktop-table-row { height: 38px !important; }
+      .desktop-grade-input { height: 30px !important; font-size: 12.5px !important; }
+      .desktop-th { padding-top: 6px !important; padding-bottom: 6px !important; }
+    }
+
+    /* Print Styles */
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; padding-bottom: 0 !important; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .card-surface { border-color: #cbd5e1 !important; box-shadow: none !important; background: #ffffff !important; }
+      .print-input { background: #ffffff !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-[#0b1120] text-slate-900 dark:text-slate-100 min-h-screen pb-20 transition-colors duration-200">
+
+  <!-- Print-only Header -->
+  <div class="print-only hidden p-4 mb-4 border-b-2 border-slate-800 text-center">
+    <h1 class="text-xl font-black text-slate-900">GPA CALCULATOR — كشف النقاط التقديري</h1>
+    <p class="text-xs text-slate-600 mt-1">نظام LMD • حاسبة المعدل الجامعي</p>
+  </div>
+
+  <!-- Top Header -->
+  <header class="card-surface border-x-0 border-t-0 sticky top-0 z-30 no-print">
+    <div class="max-w-[1120px] mx-auto px-3 md:px-5 h-12 md:h-14 flex items-center justify-between gap-2">
+      <!-- Logo & Brand -->
+      <div class="flex items-center gap-2 min-w-0" dir="ltr">
+        <div class="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-gradient-to-br from-[#2563EB] via-[#1d4ed8] to-[#0891B2] flex items-center justify-center shadow-md ring-1 ring-white/15 shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect x="12" y="9" width="40" height="14" rx="4" fill="#0b1120" stroke="#93c5fd" stroke-opacity="0.35" />
+            <rect x="17" y="13.5" width="22" height="4.5" rx="2" fill="#38bdf8" fill-opacity="0.85" />
+            <rect x="12" y="28" width="10.5" height="9.5" rx="2.5" fill="#7C3AED" />
+            <rect x="26.75" y="28" width="10.5" height="9.5" rx="2.5" fill="#0891B2" />
+            <rect x="41.5" y="28" width="10.5" height="25" rx="2.5" fill="#2563EB" stroke="#ffffff" stroke-opacity="0.45" />
+            <rect x="12" y="43.5" width="10.5" height="9.5" rx="2.5" fill="#f1f5f9" />
+            <rect x="26.75" y="43.5" width="10.5" height="9.5" rx="2.5" fill="#f1f5f9" />
+          </svg>
+        </div>
+        <div class="flex flex-col items-start min-w-0 leading-tight">
+          <h1 class="text-sm md:text-base font-black tracking-tight text-slate-900 dark:text-white leading-none truncate">GPA CALCULATOR</h1>
+          <p class="text-[11px] md:text-xs font-semibold text-slate-500 dark:text-slate-400 truncate mt-0.5" dir="rtl">حاسبة المعدل الجامعي</p>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-rules" type="button" class="h-8 px-2.5 md:px-3 rounded-lg border border-slate-300 dark:border-[#334155] bg-white dark:bg-[#151f32] hover:bg-slate-100 dark:hover:bg-[#1e293b] text-slate-700 dark:text-slate-200 text-xs font-bold transition">؟ القواعد</button>
+        <button id="btn-print-header" type="button" class="h-8 w-8 rounded-lg border border-slate-300 dark:border-[#334155] bg-white dark:bg-[#151f32] hover:bg-slate-100 dark:hover:bg-[#1e293b] text-slate-700 dark:text-slate-200 flex items-center justify-center transition" title="طباعة وتصدير كشف النقاط" aria-label="طباعة">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+        </button>
+        <button id="btn-theme" type="button" class="h-8 w-8 rounded-lg border border-slate-300 dark:border-[#334155] bg-white dark:bg-[#151f32] hover:bg-slate-100 dark:hover:bg-[#1e293b] text-slate-700 dark:text-slate-200 flex items-center justify-center transition" title="تبديل المظهر" aria-label="تبديل المظهر">
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-[1120px] mx-auto px-3 md:px-5 pt-3 md:pt-4 space-y-3">
+
+    <!-- KPI Summary Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-3">
+      <!-- GPA Card -->
+      <div id="kpi-gpa-card" class="card-surface rounded-2xl p-2.5 md:p-3.5 transition-colors">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[11px] md:text-xs font-bold text-slate-500 dark:text-slate-400">المعدل الفصلي</span>
+          <span id="kpi-modules-entered" class="text-[10.5px] font-bold tabular-nums text-slate-500 dark:text-slate-400">0/10</span>
+        </div>
+        <div class="flex items-baseline gap-1.5 mt-1">
+          <span id="kpi-gpa" class="text-xl md:text-2xl font-black tabular-nums leading-none">—</span>
+          <span class="text-xs font-bold text-slate-400">/ 20</span>
+          <span id="kpi-rat-diff" class="hidden text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums" dir="ltr"></span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 mt-2 overflow-hidden">
+          <div id="kpi-gpa-bar" class="h-full rounded-full bg-slate-400 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Total Coefficients Card -->
+      <div class="card-surface rounded-2xl p-2.5 md:p-3.5">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[11px] md:text-xs font-bold text-slate-500 dark:text-slate-400">مجموع المعاملات</span>
+          <span id="kpi-coeff-progress" class="text-[10.5px] font-bold tabular-nums text-slate-500 dark:text-slate-400">0/16</span>
+        </div>
+        <div class="flex items-baseline gap-1.5 mt-1">
+          <span id="kpi-total-coeff" class="text-xl md:text-2xl font-black tabular-nums text-slate-900 dark:text-white leading-none">16</span>
+          <span class="text-xs font-bold text-slate-500 dark:text-slate-400">معامل</span>
+        </div>
+        <p class="text-[10px] font-semibold text-slate-400 dark:text-slate-500 mt-1.5">القسمة مباشرةً على الكل</p>
+      </div>
+
+      <!-- Credits Card -->
+      <div class="card-surface rounded-2xl p-2.5 md:p-3.5">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[11px] md:text-xs font-bold text-slate-500 dark:text-slate-400">الرصيد المكتسب</span>
+          <span id="kpi-credit-ratio" class="text-[10.5px] font-bold tabular-nums text-slate-500 dark:text-slate-400">0/30</span>
+        </div>
+        <div class="flex items-baseline gap-1 mt-1">
+          <span id="kpi-earned-credit" class="text-xl md:text-2xl font-black tabular-nums text-slate-900 dark:text-white leading-none">0</span>
+          <span class="text-xs font-bold text-slate-400">/ <span id="kpi-total-credit">30</span></span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 mt-2 overflow-hidden">
+          <div id="kpi-credit-bar" class="h-full rounded-full bg-sky-500 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Status Card -->
+      <div class="card-surface rounded-2xl p-2.5 md:p-3.5 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[11px] md:text-xs font-bold text-slate-500 dark:text-slate-400">الوضعية</span>
+          <span id="kpi-passed-count" class="text-[10.5px] font-bold tabular-nums text-slate-500 dark:text-slate-400">0/10</span>
+        </div>
+        <div class="mt-1.5">
+          <span id="kpi-status-badge" class="res-neutral inline-flex items-center justify-center px-2.5 py-1 rounded-xl text-xs md:text-[13px] font-extrabold transition-colors">ابدأ الإدخال</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Toolbar -->
+    <section class="flex flex-wrap items-center justify-between gap-2 no-print">
+      <div class="flex flex-wrap items-center gap-1.5 md:gap-2">
+        <button id="btn-add" type="button" class="h-8 md:h-[34px] inline-flex items-center gap-1 px-2.5 md:px-3.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>إضافة مادة</span>
+        </button>
+
+        <button id="btn-rattrapage" type="button" class="h-8 md:h-[34px] inline-flex items-center gap-1.5 px-2.5 md:px-3 rounded-lg border border-slate-300 dark:border-[#334155] bg-white dark:bg-[#151f32] hover:bg-slate-100 dark:hover:bg-[#1e293b] text-slate-700 dark:text-slate-200 font-semibold text-xs transition">
+          <span id="rat-dot" class="w-2 h-2 rounded-full bg-slate-400 transition-colors"></span>
+          <span>وضع الاستدراك</span>
+        </button>
+
+        <button id="btn-clear" type="button" class="h-8 md:h-[34px] inline-flex items-center gap-1 px-2.5 md:px-3 rounded-lg border border-slate-300 dark:border-[#334155] bg-white dark:bg-[#151f32] hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:text-rose-600 dark:hover:text-rose-300 hover:border-rose-300 dark:hover:border-rose-800 text-slate-700 dark:text-slate-200 font-semibold text-xs transition">
+          <span>مسح النقاط</span>
+        </button>
+
+        <button id="btn-print-toolbar" type="button" class="h-8 md:h-[34px] hidden sm:inline-flex items-center gap-1 md:gap-1.5 px-2.5 md:px-3 rounded-lg border border-slate-300 dark:border-[#334155] bg-white dark:bg-[#151f32] hover:bg-slate-100 dark:hover:bg-[#1e293b] text-slate-700 dark:text-slate-200 font-semibold text-xs transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span>طباعة / PDF</span>
+        </button>
+
+        <button id="btn-share-backup" type="button" class="h-8 md:h-[34px] inline-flex items-center gap-1 md:gap-1.5 px-2.5 md:px-3 rounded-lg border border-slate-300 dark:border-[#334155] bg-white dark:bg-[#151f32] hover:bg-slate-100 dark:hover:bg-[#1e293b] text-slate-700 dark:text-slate-200 font-semibold text-xs transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+          <span>مشاركة / حفظ</span>
+        </button>
+      </div>
+
+      <span class="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+        <span>⚡ يتم الحساب تلقائياً فور إدخال النقاط</span>
+      </span>
+    </section>
+
+    <!-- Modules Container (Desktop Table + Mobile Compact Cards) -->
+    <section class="card-surface rounded-2xl overflow-hidden shadow-sm">
+      <!-- Desktop Table -->
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full text-right border-collapse">
+          <thead>
+            <tr class="bg-slate-100/90 dark:bg-[#0f172a] border-b border-slate-200 dark:border-[#293548] text-xs font-bold text-slate-600 dark:text-slate-300">
+              <th class="desktop-th md:py-2 md:px-2.5 w-[20%]">المادة</th>
+              <th class="desktop-th md:py-2 md:px-2 text-center w-[6%]">المعامل</th>
+              <th class="desktop-th md:py-2 md:px-2 text-center w-[6%]">الرصيد</th>
+              <th class="desktop-th md:py-2 md:px-2 text-center w-[21%]">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-[#7C3AED]"></span>TD<span class="text-slate-400">/</span><span class="w-2 h-2 rounded-full bg-[#0891B2]"></span>TP
+                </span>
+              </th>
+              <th class="desktop-th md:py-2 md:px-2 text-center w-[14%]">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-[#2563EB]"></span>Exam
+                </span>
+              </th>
+              <th id="th-rattrapage" class="desktop-th hidden md:py-2 md:px-2 text-center w-[13%]">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-[#475569]"></span>استدراك (Exam)
+                </span>
+              </th>
+              <th class="desktop-th md:py-2 md:px-2 text-center w-[13%]">المعدل / المساهمة</th>
+              <th class="desktop-th md:py-2 md:px-2 text-center w-[7%] no-print">إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="desktop-tbody" class="divide-y divide-slate-200/80 dark:divide-[#293548]/80"></tbody>
+        </table>
+      </div>
+
+      <!-- Mobile List -->
+      <div id="mobile-list" class="md:hidden divide-y divide-slate-200/80 dark:divide-[#293548]/80"></div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden py-10 px-4 text-center">
+        <p class="text-sm font-bold text-slate-600 dark:text-slate-300">لا توجد مواد في الجدول حالياً</p>
+        <p class="text-xs text-slate-400 mt-1">اضغط على زر «إضافة مادة» للبدء.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Undo Toast -->
+  <div id="undo-toast" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-40 hidden w-[92%] max-w-sm rounded-xl bg-slate-900 dark:bg-slate-800 text-white shadow-2xl border border-slate-700 overflow-hidden no-print">
+    <div class="px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
+      <span id="undo-toast-msg" class="font-semibold truncate"></span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="undo-btn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold transition">تراجع</button>
+        <button id="undo-close" type="button" class="p-1 rounded-lg text-slate-400 hover:text-white transition" aria-label="إغلاق">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="h-1 w-full bg-slate-800 dark:bg-slate-900">
+      <div id="undo-progress" class="h-full bg-blue-500"></div>
+    </div>
+  </div>
+
+  <!-- Sticky Bottom Result Bar -->
+  <div id="sticky-bar" class="fixed bottom-0 inset-x-0 z-30 card-surface border-x-0 border-b-0 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] no-print">
+    <div class="max-w-[1120px] mx-auto px-3 md:px-5 h-12 md:h-[52px] flex items-center justify-between gap-2">
+      <!-- GPA -->
+      <div class="flex items-center gap-1.5 md:gap-2 shrink-0">
+        <span class="hidden sm:inline text-xs font-bold text-slate-500 dark:text-slate-400">المعدل الفصلي</span>
+        <span id="sticky-gpa" class="res-neutral px-2 md:px-2.5 py-0.5 rounded-lg text-sm md:text-base font-black tabular-nums transition-colors">—</span>
+        <span class="text-[11px] font-bold text-slate-400">/ 20</span>
+        <span id="sticky-rat-diff" class="hidden text-[10.5px] font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums" dir="ltr"></span>
+      </div>
+
+      <!-- Credit Bar (hidden on tiny screens) -->
+      <div class="hidden sm:flex items-center gap-2 flex-1 max-w-xs mx-2">
+        <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 shrink-0">الرصيد</span>
+        <div class="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div id="sticky-credit-bar" class="h-full rounded-full bg-sky-500 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <span id="sticky-credit-text" class="text-[11px] font-bold tabular-nums text-slate-600 dark:text-slate-300 shrink-0">0/30</span>
+      </div>
+
+      <!-- Status & Below-10 Jump -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="sticky-below10-btn" type="button" class="hidden px-2 py-0.5 rounded-lg text-[11px] font-bold res-fail hover:opacity-90 transition tabular-nums" title="الانتقال إلى أول مادة أقل من 10"></button>
+        <span id="sticky-status" class="res-neutral px-2 md:px-2.5 py-0.5 rounded-lg text-[11px] md:text-xs font-extrabold transition-colors">ابدأ الإدخال</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="rules-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4 no-print">
+    <div class="card-surface rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5">
+      <div class="flex items-center justify-between mb-3.5">
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">طريقة الحساب والقواعد المعتمدة</h3>
+        <button id="close-rules-modal" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="إغلاق">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-[#293548]">
+          <div class="flex items-center justify-between gap-1.5 font-extrabold text-slate-800 dark:text-slate-100 mb-1">
+            <div class="flex items-center gap-1.5">
+              <span>مواد ثنائية</span>
+              <span class="badge-td text-[10px] font-bold px-2 py-0.5 rounded">TD</span>
+              <span class="text-slate-400">أو</span>
+              <span class="badge-tp text-[10px] font-bold px-2 py-0.5 rounded">TP</span>
+              <span class="text-slate-400">+</span>
+              <span class="badge-exam text-[10px] font-bold px-2 py-0.5 rounded">Exam</span>
+            </div>
+            <span class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">نسب مرنة</span>
+          </div>
+          <p class="text-slate-600 dark:text-slate-300 font-semibold leading-relaxed">الافتراضي <span class="tabular-nums" dir="ltr">(Exam × 0.6) + (TD/TP × 0.4)</span>، ويمكن تغيير النسبة إلى <span class="tabular-nums">50/50</span> أو <span class="tabular-nums">33/67</span> أو نسبة مخصّصة.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-[#293548]">
+          <div class="flex items-center justify-between gap-1.5 font-extrabold text-slate-800 dark:text-slate-100 mb-1">
+            <div class="flex items-center gap-1.5">
+              <span>مواد ثلاثية</span>
+              <span class="badge-td text-[10px] font-bold px-1.5 py-0.5 rounded">TD</span>
+              <span class="badge-tp text-[10px] font-bold px-1.5 py-0.5 rounded">TP</span>
+              <span class="badge-exam text-[10px] font-bold px-1.5 py-0.5 rounded">Exam</span>
+            </div>
+            <span class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">نسب مرنة</span>
+          </div>
+          <p class="text-slate-600 dark:text-slate-300 font-semibold leading-relaxed">الافتراضي <span class="tabular-nums" dir="ltr">TD 20% + TP 20% + Exam 60%</span> مع إمكانية تعديل كل نسبة.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-[#293548]">
+          <div class="flex items-center justify-between gap-1.5 font-extrabold text-slate-800 dark:text-slate-100 mb-1">
+            <span>مواد بخانة واحدة</span>
+            <span class="badge-tp text-[10px] font-bold px-2 py-0.5 rounded">TP</span>
+            <span class="text-slate-400">أو</span>
+            <span class="badge-exam text-[10px] font-bold px-2 py-0.5 rounded">Exam</span>
+          </div>
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed">نقطة مباشرة (<strong dir="ltr">100%</strong>). مواد <span class="font-bold">Exam 100%</span> تقبل الاستدراك، بينما مواد <span class="font-bold">TP</span> التطبيقية لا تقبل الاستدراك.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-800/40 text-slate-700 dark:text-slate-200 leading-relaxed space-y-1">
+          <p><strong>• المعدل الفصلي:</strong> مجموع <span class="tabular-nums">(معدل المادة × معاملها)</span> ÷ مجموع المعاملات الكلي (<span id="rules-total-coeffs" class="font-extrabold tabular-nums">16</span>) مباشرةً دون انتظار باقي المواد.</p>
+          <p><strong>• مساهمة المادة:</strong> تُعرض بجانب المعدل بصيغة <span class="tabular-nums font-bold" dir="ltr">+X.XX</span> وتمثّل نصيب المادة من المعدل الفصلي.</p>
+          <p><strong>• الاستدراك:</strong> يشمل علامة <span class="font-bold">Exam</span> فقط (بما فيها مواد <span class="font-bold">Exam 100%</span>)، ولا يوجد استدراك في نقاط <span class="font-bold">TD</span> أو <span class="font-bold">TP</span>.</p>
+          <p><strong>• تلميحات النجاح والاستدراك:</strong> مقرّبة تلقائياً للأعلى لأقرب ربع نقطة (<span class="tabular-nums font-bold">0.25</span>).</p>
+          <p><strong>• التخزين:</strong> تُحفظ جميع نقاطك وموادك محلياً على متصفحك تلقائياً، ويمكنك أخذ نسخة احتياطية <span class="font-bold">JSON</span> من زر «مشاركة / حفظ».</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reusable Add / Edit Module Modal -->
+  <div id="module-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4 no-print">
+    <div class="card-surface rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="module-modal-title" class="text-base font-extrabold text-slate-900 dark:text-white">إضافة مادة جديدة</h3>
+        <button id="close-module-modal" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="إغلاق">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="module-form" class="space-y-3.5">
+        <input type="hidden" id="modal-edit-id" value="" />
+        <div>
+          <label for="modal-name" class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-200">اسم المادة</label>
+          <input type="text" id="modal-name" required placeholder="مثال: Thermodynamique"
+            class="input-neutral w-full h-9 px-3 rounded-xl text-sm font-semibold transition" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="modal-coeff" class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-200">المعامل</label>
+            <input type="number" id="modal-coeff" min="1" max="20" step="1" value="1" required
+              class="input-neutral w-full h-9 px-3 rounded-xl text-sm font-bold tabular-nums text-center transition" />
+          </div>
+          <div>
+            <label for="modal-credit" class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-200">الرصيد</label>
+            <input type="number" id="modal-credit" min="0" max="30" step="1" value="1" required
+              class="input-neutral w-full h-9 px-3 rounded-xl text-sm font-bold tabular-nums text-center transition" />
+          </div>
+        </div>
+        <div>
+          <span class="block text-xs font-bold mb-1.5 text-slate-700 dark:text-slate-200">نوع المادة وطريقة الحساب</span>
+          <div class="space-y-1.5">
+            <label class="cursor-pointer block">
+              <input type="radio" name="modal-type" value="td_exam" checked class="peer sr-only" />
+              <div class="px-3 py-2 rounded-xl border border-slate-300 dark:border-[#334155] bg-slate-50 dark:bg-[#0f172a] peer-checked:border-blue-500 dark:peer-checked:border-blue-400 peer-checked:bg-slate-100 dark:peer-checked:bg-[#1e293b] flex items-center justify-between transition">
+                <div class="flex items-center gap-1.5">
+                  <span class="badge-td text-[10px] font-bold px-2 py-0.5 rounded">TD</span>
+                  <span class="text-xs font-bold text-slate-400">+</span>
+                  <span class="badge-exam text-[10px] font-bold px-2 py-0.5 rounded">Exam</span>
+                </div>
+                <span class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">نسب مرنة (افتراضي 40/60)</span>
+              </div>
+            </label>
+            <label class="cursor-pointer block">
+              <input type="radio" name="modal-type" value="tp_exam" class="peer sr-only" />
+              <div class="px-3 py-2 rounded-xl border border-slate-300 dark:border-[#334155] bg-slate-50 dark:bg-[#0f172a] peer-checked:border-blue-500 dark:peer-checked:border-blue-400 peer-checked:bg-slate-100 dark:peer-checked:bg-[#1e293b] flex items-center justify-between transition">
+                <div class="flex items-center gap-1.5">
+                  <span class="badge-tp text-[10px] font-bold px-2 py-0.5 rounded">TP</span>
+                  <span class="text-xs font-bold text-slate-400">+</span>
+                  <span class="badge-exam text-[10px] font-bold px-2 py-0.5 rounded">Exam</span>
+                </div>
+                <span class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">نسب مرنة (افتراضي 40/60)</span>
+              </div>
+            </label>
+            <label class="cursor-pointer block">
+              <input type="radio" name="modal-type" value="td_tp_exam" class="peer sr-only" />
+              <div class="px-3 py-2 rounded-xl border border-slate-300 dark:border-[#334155] bg-slate-50 dark:bg-[#0f172a] peer-checked:border-blue-500 dark:peer-checked:border-blue-400 peer-checked:bg-slate-100 dark:peer-checked:bg-[#1e293b] flex items-center justify-between transition">
+                <div class="flex items-center gap-1.5">
+                  <span class="badge-td text-[10px] font-bold px-1.5 py-0.5 rounded">TD</span>
+                  <span class="text-xs font-bold text-slate-400">+</span>
+                  <span class="badge-tp text-[10px] font-bold px-1.5 py-0.5 rounded">TP</span>
+                  <span class="text-xs font-bold text-slate-400">+</span>
+                  <span class="badge-exam text-[10px] font-bold px-1.5 py-0.5 rounded">Exam</span>
+                </div>
+                <span class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">ثلاثية (20/20/60)</span>
+              </div>
+            </label>
+            <label class="cursor-pointer block">
+              <input type="radio" name="modal-type" value="single_tp" class="peer sr-only" />
+              <div class="px-3 py-2 rounded-xl border border-slate-300 dark:border-[#334155] bg-slate-50 dark:bg-[#0f172a] peer-checked:border-blue-500 dark:peer-checked:border-blue-400 peer-checked:bg-slate-100 dark:peer-checked:bg-[#1e293b] flex items-center justify-between transition">
+                <div class="flex items-center gap-1.5">
+                  <span class="badge-tp text-[10px] font-bold px-2 py-0.5 rounded">TP</span>
+                  <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">100%</span>
+                </div>
+                <span class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">مباشرة • بدون استدراك</span>
+              </div>
+            </label>
+            <label class="cursor-pointer block">
+              <input type="radio" name="modal-type" value="single_exam" class="peer sr-only" />
+              <div class="px-3 py-2 rounded-xl border border-slate-300 dark:border-[#334155] bg-slate-50 dark:bg-[#0f172a] peer-checked:border-blue-500 dark:peer-checked:border-blue-400 peer-checked:bg-slate-100 dark:peer-checked:bg-[#1e293b] flex items-center justify-between transition">
+                <div class="flex items-center gap-1.5">
+                  <span class="badge-exam text-[10px] font-bold px-2 py-0.5 rounded">Exam</span>
+                  <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">100%</span>
+                </div>
+                <span class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">امتحان فقط • مع استدراك</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Dynamic Flexible Weights Section -->
+        <div id="modal-weights-section" class="p-3 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-[#293548] space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11.5px] font-extrabold text-slate-700 dark:text-slate-200">نسب التقييم (%)</span>
+            <span id="modal-weights-sum" class="text-[10.5px] font-bold tabular-nums text-emerald-600 dark:text-emerald-400">المجموع: 100%</span>
+          </div>
+          <div id="modal-weight-presets" class="flex flex-wrap gap-1.5"></div>
+          <div id="modal-weight-inputs" class="grid grid-cols-2 gap-2">
+            <div id="modal-wtd-wrap">
+              <label for="modal-w-td" class="flex items-center gap-1 text-[10.5px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                <span class="badge-td text-[9px] px-1.5 py-0.5 rounded">TD</span><span>%</span>
+              </label>
+              <input type="number" id="modal-w-td" min="0" max="100" step="1" value="40"
+                class="input-neutral w-full h-8 px-2 rounded-lg text-xs font-bold tabular-nums text-center" />
+            </div>
+            <div id="modal-wtp-wrap" class="hidden">
+              <label for="modal-w-tp" class="flex items-center gap-1 text-[10.5px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                <span class="badge-tp text-[9px] px-1.5 py-0.5 rounded">TP</span><span>%</span>
+              </label>
+              <input type="number" id="modal-w-tp" min="0" max="100" step="1" value="0"
+                class="input-neutral w-full h-8 px-2 rounded-lg text-xs font-bold tabular-nums text-center" />
+            </div>
+            <div id="modal-wexam-wrap">
+              <label for="modal-w-exam" class="flex items-center gap-1 text-[10.5px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                <span class="badge-exam text-[9px] px-1.5 py-0.5 rounded">Exam</span><span>%</span>
+              </label>
+              <input type="number" id="modal-w-exam" min="0" max="100" step="1" value="60"
+                class="input-neutral w-full h-8 px-2 rounded-lg text-xs font-bold tabular-nums text-center" />
+            </div>
+          </div>
+          <p id="modal-weights-err" class="hidden text-[10.5px] font-bold text-rose-500">يجب أن يكون مجموع النسب 100% بالضبط.</p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" id="cancel-module-modal" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">إلغاء</button>
+          <button type="submit" id="module-modal-submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">إضافة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Share Modules Link & JSON Backup/Restore Modal -->
+  <div id="share-backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3 sm:p-4 no-print">
+    <div class="card-surface rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white">مشاركة القائمة والنسخ الاحتياطي</h3>
+          <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">شارك هيكل المواد مع زملائك أو احفظ نسخة كاملة من نقاطك</p>
+        </div>
+        <button id="close-share-backup-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="إغلاق">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-[#293548] space-y-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-blue-600/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+            </svg>
+          </span>
+          <div>
+            <h4 class="text-xs font-extrabold text-slate-900 dark:text-white">مشاركة قائمة المواد عبر رابط</h4>
+            <p class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">يشارك أسماء المواد، المعاملات، الأرصدة والنسب فقط — <strong>دون نقاطك</strong>.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <input id="share-link-input" type="text" readonly dir="ltr"
+            class="input-neutral flex-1 min-w-0 h-9 px-2.5 rounded-lg text-[11px] font-semibold" />
+          <button id="btn-copy-share-link" type="button" class="h-9 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0 transition">نسخ الرابط</button>
+        </div>
+        <p id="share-sandbox-note" class="hidden text-[10.5px] leading-relaxed text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-700/50 rounded-lg px-2.5 py-1.5">
+          الرابط الكامل يعمل بشكل مباشر بعد نشر الموقع على Netlify أو GitHub Pages.
+        </p>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-[#293548] space-y-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-emerald-600/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+            </svg>
+          </span>
+          <div>
+            <h4 class="text-xs font-extrabold text-slate-900 dark:text-white">حفظ واسترجاع نسخة احتياطية (JSON)</h4>
+            <p class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">احفظ جميع موادك ونقاطك في ملف صغير لنقلها بين الهاتف والحاسوب أو حمايتها من الضياع.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button id="btn-export-json" type="button" class="h-9 px-3 rounded-lg bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition">
+            <span>حفظ نسخة احتياطية</span>
+          </button>
+          <button id="btn-import-json" type="button" class="h-9 px-3 rounded-lg border border-slate-300 dark:border-[#334155] bg-white dark:bg-[#1e293b] hover:bg-slate-100 dark:hover:bg-[#334155] text-slate-800 dark:text-slate-100 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition">
+            <span>استرجاع نسخة احتياطية</span>
+          </button>
+          <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Incoming Shared Module List Confirmation Modal -->
+  <div id="shared-import-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3 sm:p-4 no-print">
+    <div class="card-surface rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 space-y-3.5">
+      <div>
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">استيراد قائمة مواد مشتركة</h3>
+        <p id="shared-import-meta" class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1"></p>
+      </div>
+      <div id="shared-import-list" class="max-h-56 overflow-y-auto rounded-xl border border-slate-200 dark:border-[#293548] bg-slate-50 dark:bg-[#0f172a] divide-y divide-slate-200/70 dark:divide-[#293548] text-xs"></div>
+      <p class="text-[11px] leading-relaxed text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-700/50 rounded-xl px-3 py-2">
+        سيتم استبدال قائمتك الحالية بهذه المواد الفارغة من النقاط. يمكنك استخدام زر <strong>«تراجع»</strong> فوراً بعد الاستيراد إن غيّرت رأيك.
+      </p>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="btn-cancel-shared-import" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">إلغاء (الاحتفاظ بجدولي)</button>
+        <button id="btn-confirm-shared-import" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">استبدال جدولي</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print & Export Modal -->
+  <div id="print-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3 sm:p-4 no-print">
+    <div class="card-surface rounded-2xl shadow-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white">طباعة وتصدير كشف النقاط</h3>
+          <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">معاينة جاهزة للطباعة أو التحميل كصورة PNG أو ملف HTML/PDF</p>
+        </div>
+        <button id="close-print-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="إغلاق">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="print-preview-area" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-white text-slate-900 p-3.5 overflow-x-auto"></div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button id="btn-export-png" type="button" class="h-9 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">تحميل كصورة PNG</button>
+        <button id="btn-export-html" type="button" class="h-9 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-bold transition">ملف HTML / PDF</button>
+        <button id="btn-copy-summary" type="button" class="h-9 px-3 rounded-xl border border-slate-300 dark:border-[#334155] bg-white dark:bg-[#1e293b] hover:bg-slate-100 dark:hover:bg-[#334155] text-slate-800 dark:text-slate-100 text-xs font-bold transition">نسخ كنص</button>
+        <button id="btn-do-print" type="button" class="h-9 px-3 rounded-xl border border-slate-300 dark:border-[#334155] bg-white dark:bg-[#1e293b] hover:bg-slate-100 dark:hover:bg-[#334155] text-slate-800 dark:text-slate-100 text-xs font-bold transition">طباعة مباشرة</button>
+      </div>
+      <p id="print-sandbox-note" class="hidden text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-700/50 rounded-xl px-3 py-2">
+        ملاحظة: نافذة المعاينة تمنع أمر الطباعة المباشرة. استخدم <strong>تحميل كصورة PNG</strong> أو <strong>ملف HTML / PDF</strong> وافتحه في متصفحك.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'lmd_s3_calc_v2';
+    const THEME_KEY = 'lmd_s3_theme';
+    const RAT_MODE_KEY = 'lmd_s3_rat_mode';
+
+    const DEFAULT_MODULES = [
+      { id: 'm1',  name: 'Analyse 3',              coeff: 3, credit: 5, type: 'td_exam',   wTd: 40, wTp: 0,   wExam: 60, cc: '', tp: '', exam: '', rattrapage: '' },
+      { id: 'm2',  name: 'Mécanique des Fluides',  coeff: 2, credit: 4, type: 'td_exam',   wTd: 40, wTp: 0,   wExam: 60, cc: '', tp: '', exam: '', rattrapage: '' },
+      { id: 'm3',  name: 'Mécanique Rationnelle',  coeff: 2, credit: 4, type: 'td_exam',   wTd: 40, wTp: 0,   wExam: 60, cc: '', tp: '', exam: '', rattrapage: '' },
+      { id: 'm4',  name: 'Proba-Stat',             coeff: 2, credit: 4, type: 'td_exam',   wTd: 40, wTp: 0,   wExam: 60, cc: '', tp: '', exam: '', rattrapage: '' },
+      { id: 'm5',  name: 'Ondes et Vibrations',    coeff: 2, credit: 5, type: 'td_exam',   wTd: 40, wTp: 0,   wExam: 60, cc: '', tp: '', exam: '', rattrapage: '' },
+      { id: 'm6',  name: 'TP MDF',                 coeff: 1, credit: 2, type: 'single_tp', wTd: 0,  wTp: 100, wExam: 0,  cc: '', tp: '', exam: '', rattrapage: '' },
+      { id: 'm7',  name: 'TP OV',                  coeff: 1, credit: 1, type: 'single_tp', wTd: 0,  wTp: 100, wExam: 0,  cc: '', tp: '', exam: '', rattrapage: '' },
+      { id: 'm8',  name: 'Python',                 coeff: 1, credit: 2, type: 'tp_exam',   wTd: 0,  wTp: 40,  wExam: 60, cc: '', tp: '', exam: '', rattrapage: '' },
+      { id: 'm9',  name: 'Dessin Technique',       coeff: 1, credit: 2, type: 'single_tp', wTd: 0,  wTp: 100, wExam: 0,  cc: '', tp: '', exam: '', rattrapage: '' },
+      { id: 'm10', name: 'Métrologie',             coeff: 1, credit: 1, type: 'td_exam',   wTd: 40, wTp: 0,   wExam: 60, cc: '', tp: '', exam: '', rattrapage: '' },
+    ];
+
+    const VALID_TYPES = ['td_exam', 'tp_exam', 'td_tp_exam', 'single_tp', 'single_exam'];
+
+    let modules = loadModules();
+    let rattrapageMode = loadRattrapageMode();
+    let undoSnapshot = null;
+    let undoTimer = null;
+    let pendingSharedModules = null;
+
+    // ==============================
+    // Math, Weights & Normalization
+    // ==============================
+    function getDefaultWeights(type) {
+      if (type === 'td_exam')     return { wTd: 40, wTp: 0,   wExam: 60  };
+      if (type === 'tp_exam')     return { wTd: 0,  wTp: 40,  wExam: 60  };
+      if (type === 'td_tp_exam')  return { wTd: 20, wTp: 20,  wExam: 60  };
+      if (type === 'single_tp')   return { wTd: 0,  wTp: 100, wExam: 0   };
+      if (type === 'single_exam') return { wTd: 0,  wTp: 0,   wExam: 100 };
+      return { wTd: 40, wTp: 0, wExam: 60 };
+    }
+
+    function normalizeWeights(type, rawTd, rawTp, rawExam) {
+      const def = getDefaultWeights(type);
+      const clean = v => {
+        const n = Number(v);
+        return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null;
+      };
+      const td = clean(rawTd);
+      const tp = clean(rawTp);
+      const ex = clean(rawExam);
+      if (type === 'single_tp' || type === 'single_exam') return def;
+      if (type === 'td_exam') {
+        if (td !== null && ex !== null && Math.abs(td + ex - 100) < 0.05) return { wTd: td, wTp: 0, wExam: ex };
+        return def;
+      }
+      if (type === 'tp_exam') {
+        if (tp !== null && ex !== null && Math.abs(tp + ex - 100) < 0.05) return { wTd: 0, wTp: tp, wExam: ex };
+        return def;
+      }
+      if (type === 'td_tp_exam') {
+        if (td !== null && tp !== null && ex !== null && Math.abs(td + tp + ex - 100) < 0.05) return { wTd: td, wTp: tp, wExam: ex };
+        return def;
+      }
+      return def;
+    }
+
+    function getWeightBadgeText(mod) {
+      if (mod.type === 'single_exam') return 'Exam 100%';
+      if (mod.type === 'single_tp') return '';
+      if (mod.type === 'td_exam') return (mod.wTd === 40 && mod.wExam === 60) ? '' : `${mod.wTd}/${mod.wExam}`;
+      if (mod.type === 'tp_exam') return (mod.wTp === 40 && mod.wExam === 60) ? '' : `${mod.wTp}/${mod.wExam}`;
+      if (mod.type === 'td_tp_exam') return `${mod.wTd}/${mod.wTp}/${mod.wExam}`;
+      return '';
+    }
+
+    function ceilQuarter(x) {
+      return Math.ceil((x - 1e-9) * 4) / 4;
+    }
+
+    function normalizeDecimalString(str) {
+      if (str === null || str === undefined) return '';
+      const arDigits = '٠١٢٣٤٥٦٧٨٩';
+      const faDigits = '۰۱۲۳۴۵۶۷۸۹';
+      let out = String(str).trim();
+      out = out.replace(/[٠-٩]/g, d => arDigits.indexOf(d));
+      out = out.replace(/[۰-۹]/g, d => faDigits.indexOf(d));
+      out = out.replace(/[،,]/g, '.');
+      return out;
+    }
+
+    function formatGradeForExport(val) {
+      const norm = normalizeDecimalString(val);
+      if (norm === '') return '—';
+      const n = Number(norm);
+      if (Number.isNaN(n)) return norm;
+      return String(n);
+    }
+
+    function parseGrade(val) {
+      const s = normalizeDecimalString(val);
+      if (s === '') return null;
+      const n = Number(s);
+      if (Number.isNaN(n)) return NaN;
+      return n;
+    }
+
+    function isValidGrade(n) {
+      return n === null || (!Number.isNaN(n) && n >= 0 && n <= 20);
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // ==============================
+    // Persistence
+    // ==============================
+    function normalizeModule(raw, idx) {
+      let type = raw.type;
+      if (type === 'single') type = 'single_tp';
+      if (type === 'dual') type = raw.assessmentLabel === 'TP' ? 'tp_exam' : 'td_exam';
+      if (!VALID_TYPES.includes(type)) type = 'td_exam';
+
+      const ccVal = raw.cc !== undefined ? raw.cc : (raw.td !== undefined ? raw.td : (raw.type === 'single' ? raw.single : raw.assessment));
+      const tpVal = raw.tp !== undefined && raw.tp !== null ? raw.tp : '';
+      const creditVal = raw.credit !== undefined ? raw.credit : raw.credits;
+      const weights = normalizeWeights(type, raw.wTd, raw.wTp, raw.wExam);
+
+      return {
+        id: raw.id || ('m_' + Date.now() + '_' + idx),
+        name: String(raw.name || 'مادة').trim() || 'مادة',
+        coeff: Math.max(1, parseInt(raw.coeff, 10) || 1),
+        credit: Math.max(0, parseInt(creditVal, 10) || 0),
+        type,
+        wTd: weights.wTd,
+        wTp: weights.wTp,
+        wExam: weights.wExam,
+        cc: ccVal !== undefined && ccVal !== null ? String(ccVal) : '',
+        tp: String(tpVal),
+        exam: raw.exam !== undefined && raw.exam !== null ? String(raw.exam) : '',
+        rattrapage: raw.rattrapage !== undefined && raw.rattrapage !== null ? String(raw.rattrapage) : '',
+      };
+    }
+
+    function loadModules() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed.map((m, i) => normalizeModule(m, i));
+        }
+      } catch (e) { console.warn('Storage load error:', e); }
+      return JSON.parse(JSON.stringify(DEFAULT_MODULES));
+    }
+
+    function saveModules() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(modules)); } catch {}
+    }
+
+    function loadRattrapageMode() {
+      try { return localStorage.getItem(RAT_MODE_KEY) === '1'; } catch { return false; }
+    }
+
+    function saveRattrapageMode() {
+      try { localStorage.setItem(RAT_MODE_KEY, rattrapageMode ? '1' : '0'); } catch {}
+    }
+
+    // ==============================
+    // Theme
+    // ==============================
+    function initTheme() {
+      let saved = null;
+      try { saved = localStorage.getItem(THEME_KEY); } catch {}
+      const isDark = saved ? saved === 'dark' : true;
+      document.documentElement.classList.toggle('dark', isDark);
+    }
+
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch {}
+    });
+
+    // ==============================
+    // Calculation Engine
+    // ==============================
+    function formatNeededHint(needed, prefix = 'للنجاح') {
+      if (!Number.isFinite(needed)) return '';
+      if (needed <= 1e-9) return 'مضمونة';
+      if (needed > 20 + 1e-9) return '> 20';
+      return `${prefix}: ${ceilQuarter(needed).toFixed(2)}`;
+    }
+
+    function computeModule(mod) {
+      const cc = parseGrade(mod.cc);
+      const tp = parseGrade(mod.tp);
+      const ex = parseGrade(mod.exam);
+      const rat = parseGrade(mod.rattrapage);
+
+      const ccValid = isValidGrade(cc);
+      const tpValid = isValidGrade(tp);
+      const exValid = isValidGrade(ex);
+      const ratValid = isValidGrade(rat);
+
+      const rTd = (mod.wTd || 0) / 100;
+      const rTp = (mod.wTp || 0) / 100;
+      const rEx = (mod.wExam || 0) / 100;
+
+      let initialAvg = null;
+      let finalAvg = null;
+      let hintCC = '';
+      let hintTP = '';
+      let hintExam = '';
+      let hintRat = '';
+      let ratNote = '';
+      let usedRat = false;
+
+      if (mod.type === 'single_tp') {
+        if (cc !== null && ccValid) {
+          initialAvg = cc;
+          finalAvg = cc;
+        }
+      } else if (mod.type === 'single_exam') {
+        if (ex !== null && exValid) {
+          initialAvg = ex;
+          finalAvg = ex;
+          if (initialAvg < 10) {
+            if (rat !== null && ratValid) {
+              if (rattrapageMode) {
+                finalAvg = Math.max(ex, rat);
+                if (rat > ex) {
+                  usedRat = true;
+                  ratNote = `↑ +${(finalAvg - initialAvg).toFixed(2)}`;
+                } else {
+                  ratNote = `الأعلى: ${ex.toFixed(2)}`;
+                }
+              }
+            } else if (rat === null) {
+              hintRat = 'استدراك: 10.00';
+            }
+          }
+        }
+      } else if (mod.type === 'td_tp_exam') {
+        const hasCC = cc !== null && ccValid;
+        const hasTP = tp !== null && tpValid;
+        const hasEx = ex !== null && exValid;
+
+        if (hasCC && hasTP && hasEx) {
+          initialAvg = cc * rTd + tp * rTp + ex * rEx;
+          finalAvg = initialAvg;
+          if (initialAvg < 10 && rEx > 0) {
+            if (rat !== null && ratValid) {
+              if (rattrapageMode) {
+                const effEx = Math.max(ex, rat);
+                finalAvg = cc * rTd + tp * rTp + effEx * rEx;
+                if (rat > ex) {
+                  usedRat = true;
+                  ratNote = `↑ +${(finalAvg - initialAvg).toFixed(2)}`;
+                } else {
+                  ratNote = `الأعلى: ${ex.toFixed(2)}`;
+                }
+              }
+            } else if (rat === null) {
+              hintRat = formatNeededHint((10 - cc * rTd - tp * rTp) / rEx, 'استدراك');
+            }
+          }
+        } else if (hasCC && hasTP && ex === null && rEx > 0) {
+          hintExam = formatNeededHint((10 - cc * rTd - tp * rTp) / rEx);
+        } else if (hasCC && hasEx && tp === null && rTp > 0) {
+          hintTP = formatNeededHint((10 - cc * rTd - ex * rEx) / rTp);
+        } else if (hasTP && hasEx && cc === null && rTd > 0) {
+          hintCC = formatNeededHint((10 - tp * rTp - ex * rEx) / rTd);
+        }
+      } else {
+        const rCC = mod.type === 'tp_exam' ? rTp : rTd;
+        if (cc !== null && ccValid && ex !== null && exValid) {
+          initialAvg = ex * rEx + cc * rCC;
+          finalAvg = initialAvg;
+          if (initialAvg < 10 && rEx > 0) {
+            if (rat !== null && ratValid) {
+              if (rattrapageMode) {
+                const effEx = Math.max(ex, rat);
+                finalAvg = effEx * rEx + cc * rCC;
+                if (rat > ex) {
+                  usedRat = true;
+                  ratNote = `↑ +${(finalAvg - initialAvg).toFixed(2)}`;
+                } else {
+                  ratNote = `الأعلى: ${ex.toFixed(2)}`;
+                }
+              }
+            } else if (rat === null) {
+              hintRat = formatNeededHint((10 - cc * rCC) / rEx, 'استدراك');
+            }
+          }
+        } else if (cc !== null && ccValid && ex === null && rEx > 0) {
+          hintExam = formatNeededHint((10 - cc * rCC) / rEx);
+        } else if (ex !== null && exValid && cc === null && rCC > 0) {
+          hintCC = formatNeededHint((10 - ex * rEx) / rCC);
+        }
+      }
+
+      return { ccValid, tpValid, exValid, ratValid, initialAvg, finalAvg, hintCC, hintTP, hintExam, hintRat, ratNote, usedRat };
+    }
+
+    function resultPillClass(avg) {
+      if (avg === null) return 'res-neutral';
+      return avg >= 10 ? 'res-pass' : 'res-fail';
+    }
+
+    function formatContribution(avg, coeff, totalCoeff) {
+      if (avg === null || !totalCoeff) return '—';
+      return `+${((avg * coeff) / totalCoeff).toFixed(2)}`;
+    }
+
+    function getActionButtonsHTML(id, compact = false) {
+      const cls = compact ? 'p-1' : 'p-1.5';
+      const iconCls = compact ? 'w-3.5 h-3.5' : 'w-4 h-4';
+      return `
+        <button type="button" data-edit-id="${escapeHtml(id)}" class="${cls} rounded-lg text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="تعديل المادة" aria-label="تعديل">
+          <svg class="${iconCls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+        </button>
+        <button type="button" data-delete-id="${escapeHtml(id)}" class="${cls} rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="حذف المادة" aria-label="حذف">
+          <svg class="${iconCls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      `;
+    }
+
+    function getRattrapageInnerHTML(mod, calc, isMobile) {
+      if (mod.type === 'single_tp') {
+        return isMobile ? '' : `<span class="text-[10.5px] font-semibold text-slate-400 dark:text-slate-500">لا يوجد استدراك</span>`;
+      }
+      if (calc.initialAvg === null) {
+        return `<span class="text-xs font-semibold text-slate-400">—</span>`;
+      }
+      if (calc.initialAvg >= 10) {
+        return isMobile ? '' : `<span class="text-[10.5px] font-semibold text-emerald-600/80 dark:text-emerald-400/80">غير معني</span>`;
+      }
+      const h = isMobile ? 'h-8 pl-14 text-xs' : 'md:h-8 lg:h-[34px] pl-[3.6rem] md:text-[13px]';
+      return `
+        <div>
+          <div class="relative">
+            <input type="text" inputmode="decimal" data-grade-input data-id="${escapeHtml(mod.id)}" data-field="rattrapage"
+              value="${escapeHtml(mod.rattrapage)}" placeholder="استدراك"
+              class="print-input input-neutral desktop-grade-input ${calc.ratValid ? '' : 'input-invalid'} w-full ${h} pr-1.5 rounded-lg text-center font-semibold tabular-nums transition" />
+            <span class="badge-rat absolute left-1 top-1/2 -translate-y-1/2 text-[9px] font-bold px-1.5 py-0.5 rounded pointer-events-none">استدراك</span>
+          </div>
+          <p data-hint="rat" class="text-[9.5px] leading-tight text-slate-500 dark:text-slate-400 text-center font-medium mt-0.5 ${calc.hintRat ? '' : 'hidden'}">${calc.hintRat}</p>
+          <p data-rat-note class="text-[9.5px] leading-tight text-center font-bold mt-0.5 ${calc.usedRat ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'} ${calc.ratNote ? '' : 'hidden'}">${calc.ratNote}</p>
+          <p data-err="rat" class="text-[9.5px] leading-tight text-rose-500 text-center font-semibold ${calc.ratValid ? 'hidden' : ''}">0 - 20</p>
+        </div>
+      `;
+    }
+
+    // ==============================
+    // Rendering & Summary Updates
+    // ==============================
+    function renderAll() {
+      const tbody = document.getElementById('desktop-tbody');
+      const mobileList = document.getElementById('mobile-list');
+      const emptyState = document.getElementById('empty-state');
+      const thRat = document.getElementById('th-rattrapage');
+      const ratBtn = document.getElementById('btn-rattrapage');
+      const ratDot = document.getElementById('rat-dot');
+
+      thRat.classList.toggle('hidden', !rattrapageMode);
+      ratBtn.classList.toggle('border-blue-500', rattrapageMode);
+      ratBtn.classList.toggle('dark:border-blue-400', rattrapageMode);
+      ratBtn.classList.toggle('text-blue-700', rattrapageMode);
+      ratBtn.classList.toggle('dark:text-blue-300', rattrapageMode);
+      ratDot.classList.toggle('bg-blue-500', rattrapageMode);
+      ratDot.classList.toggle('bg-slate-400', !rattrapageMode);
+
+      tbody.innerHTML = '';
+      mobileList.innerHTML = '';
+
+      if (modules.length === 0) {
+        emptyState.classList.remove('hidden');
+        updateSummary();
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      const totalCoeff = modules.reduce((s, m) => s + m.coeff, 0);
+
+      modules.forEach(mod => {
+        const calc = computeModule(mod);
+        const isTP = mod.type === 'tp_exam' || mod.type === 'single_tp';
+        const ccLabel = isTP ? 'TP' : 'TD';
+        const ccBadge = isTP ? 'badge-tp' : 'badge-td';
+        const weightBadge = getWeightBadgeText(mod);
+
+        const avgText = calc.finalAvg !== null ? calc.finalAvg.toFixed(2) : '—';
+        const avgCls = resultPillClass(calc.finalAvg);
+        const contribText = formatContribution(calc.finalAvg, mod.coeff, totalCoeff);
+        const contribTitle = 'المساهمة في المعدل الفصلي = (المعدل × المعامل) ÷ مجموع المعاملات';
+
+        // ---- Desktop Row ----
+        const tr = document.createElement('tr');
+        tr.className = 'desktop-table-row md:h-[40px] lg:h-[42px] hover:bg-slate-50/70 dark:hover:bg-[#1e293b]/35 transition';
+        tr.dataset.rowId = mod.id;
+
+        let gradeColsDesktop = '';
+        if (mod.type === 'single_tp') {
+          gradeColsDesktop = `
+            <td colspan="2" class="md:py-1 lg:py-1.5 md:px-2">
+              <div class="relative w-full">
+                <input type="text" inputmode="decimal" data-grade-input data-id="${escapeHtml(mod.id)}" data-field="cc"
+                  value="${escapeHtml(mod.cc)}" placeholder="TP"
+                  class="print-input input-neutral desktop-grade-input ${calc.ccValid ? '' : 'input-invalid'} w-full md:h-8 lg:h-[34px] md:pl-12 pr-2 rounded-lg text-center font-semibold md:text-[13px] lg:text-[13.5px] tabular-nums transition" />
+                <span class="badge-tp absolute left-1.5 top-1/2 -translate-y-1/2 md:text-[10.5px] lg:text-[11px] font-bold md:px-2 md:py-0.5 rounded pointer-events-none">TP</span>
+              </div>
+              <p data-err="cc" class="text-[10px] leading-tight text-rose-500 text-center font-semibold mt-0.5 ${calc.ccValid ? 'hidden' : ''}">0 - 20</p>
+            </td>
+          `;
+        } else if (mod.type === 'single_exam') {
+          gradeColsDesktop = `
+            <td colspan="2" class="md:py-1 lg:py-1.5 md:px-2">
+              <div class="relative w-full">
+                <input type="text" inputmode="decimal" data-grade-input data-id="${escapeHtml(mod.id)}" data-field="exam"
+                  value="${escapeHtml(mod.exam)}" placeholder="Exam"
+                  class="print-input input-neutral desktop-grade-input ${calc.exValid ? '' : 'input-invalid'} w-full md:h-8 lg:h-[34px] md:pl-[3.7rem] pr-2 rounded-lg text-center font-semibold md:text-[13px] lg:text-[13.5px] tabular-nums transition" />
+                <span class="badge-exam absolute left-1.5 top-1/2 -translate-y-1/2 md:text-[10.5px] lg:text-[11px] font-bold md:px-2 md:py-0.5 rounded pointer-events-none">Exam</span>
+              </div>
+              <p data-err="exam" class="text-[10px] leading-tight text-rose-500 text-center font-semibold mt-0.5 ${calc.exValid ? 'hidden' : ''}">0 - 20</p>
+            </td>
+          `;
+        } else if (mod.type === 'td_tp_exam') {
+          gradeColsDesktop = `
+            <td class="md:py-1 lg:py-1.5 md:px-1.5 align-middle">
+              <div class="grid grid-cols-2 gap-1">
+                <div>
+                  <div class="relative">
+                    <input type="text" inputmode="decimal" data-grade-input data-id="${escapeHtml(mod.id)}" data-field="cc"
+                      value="${escapeHtml(mod.cc)}" placeholder="TD"
+                      class="print-input input-neutral desktop-grade-input ${calc.ccValid ? '' : 'input-invalid'} w-full md:h-8 lg:h-[34px] pl-[2.05rem] pr-1 rounded-lg text-center font-semibold md:text-[12px] lg:text-[12.5px] tabular-nums transition" />
+                    <span class="badge-td absolute left-1 top-1/2 -translate-y-1/2 text-[9px] font-bold px-1.5 py-0.5 rounded pointer-events-none">TD</span>
+                  </div>
+                  <p data-hint="cc" class="text-[9px] leading-tight text-slate-500 dark:text-slate-400 text-center font-medium mt-0.5 ${calc.hintCC ? '' : 'hidden'}">${calc.hintCC}</p>
+                  <p data-err="cc" class="text-[9px] leading-tight text-rose-500 text-center font-semibold mt-0.5 ${calc.ccValid ? 'hidden' : ''}">0-20</p>
+                </div>
+                <div>
+                  <div class="relative">
+                    <input type="text" inputmode="decimal" data-grade-input data-id="${escapeHtml(mod.id)}" data-field="tp"
+                      value="${escapeHtml(mod.tp)}" placeholder="TP"
+                      class="print-input input-neutral desktop-grade-input ${calc.tpValid ? '' : 'input-invalid'} w-full md:h-8 lg:h-[34px] pl-[2.05rem] pr-1 rounded-lg text-center font-semibold md:text-[12px] lg:text-[12.5px] tabular-nums transition" />
+                    <span class="badge-tp absolute left-1 top-1/2 -translate-y-1/2 text-[9px] font-bold px-1.5 py-0.5 rounded pointer-events-none">TP</span>
+                  </div>
+                  <p data-hint="tp" class="text-[9px] leading-tight text-slate-500 dark:text-slate-400 text-center font-medium mt-0.5 ${calc.hintTP ? '' : 'hidden'}">${calc.hintTP}</p>
+                  <p data-err="tp" class="text-[9px] leading-tight text-rose-500 text-center font-semibold mt-0.5 ${calc.tpValid ? 'hidden' : ''}">0-20</p>
+                </div>
+              </div>
+            </td>
+            <td class="md:py-1 lg:py-1.5 md:px-2 align-middle">
+              <div class="relative">
+                <input type="text" inputmode="decimal" data-grade-input data-id="${escapeHtml(mod.id)}" data-field="exam"
+                  value="${escapeHtml(mod.exam)}" placeholder="Exam"
+                  class="print-input input-neutral desktop-grade-input ${calc.exValid ? '' : 'input-invalid'} w-full md:h-8 lg:h-[34px] md:pl-[3.5rem] pr-1.5 rounded-lg text-center font-semibold md:text-[13px] lg:text-[13.5px] tabular-nums transition" />
+                <span class="badge-exam absolute left-1.5 top-1/2 -translate-y-1/2 md:text-[10px] lg:text-[10.5px] font-bold px-1.5 md:py-0.5 rounded pointer-events-none">Exam</span>
+              </div>
+              <p data-hint="exam" class="text-[10px] leading-tight text-slate-500 dark:text-slate-400 text-center font-medium mt-0.5 ${calc.hintExam ? '' : 'hidden'}">${calc.hintExam}</p>
+              <p data-err="exam" class="text-[10px] leading-tight text-rose-500 text-center font-semibold mt-0.5 ${calc.exValid ? 'hidden' : ''}">0 - 20</p>
+            </td>
+          `;
+        } else {
+          gradeColsDesktop = `
+            <td class="md:py-1 lg:py-1.5 md:px-2 align-middle">
+              <div class="relative">
+                <input type="text" inputmode="decimal" data-grade-input data-id="${escapeHtml(mod.id)}" data-field="cc"
+                  value="${escapeHtml(mod.cc)}" placeholder="${ccLabel}"
+                  class="print-input input-neutral desktop-grade-input ${calc.ccValid ? '' : 'input-invalid'} w-full md:h-8 lg:h-[34px] md:pl-12 pr-2 rounded-lg text-center font-semibold md:text-[13px] lg:text-[13.5px] tabular-nums transition" />
+                <span class="${ccBadge} absolute left-1.5 top-1/2 -translate-y-1/2 md:text-[10.5px] lg:text-[11px] font-bold md:px-2 md:py-0.5 rounded pointer-events-none">${ccLabel}</span>
+              </div>
+              <p data-hint="cc" class="text-[10px] leading-tight text-slate-500 dark:text-slate-400 text-center font-medium mt-0.5 ${calc.hintCC ? '' : 'hidden'}">${calc.hintCC}</p>
+              <p data-err="cc" class="text-[10px] leading-tight text-rose-500 text-center font-semibold mt-0.5 ${calc.ccValid ? 'hidden' : ''}">0 - 20</p>
+            </td>
+            <td class="md:py-1 lg:py-1.5 md:px-2 align-middle">
+              <div class="relative">
+                <input type="text" inputmode="decimal" data-grade-input data-id="${escapeHtml(mod.id)}" data-field="exam"
+                  value="${escapeHtml(mod.exam)}" placeholder="Exam"
+                  class="print-input input-neutral desktop-grade-input ${calc.exValid ? '' : 'input-invalid'} w-full md:h-8 lg:h-[34px] md:pl-[3.5rem] pr-1.5 rounded-lg text-center font-semibold md:text-[13px] lg:text-[13.5px] tabular-nums transition" />
+                <span class="badge-exam absolute left-1.5 top-1/2 -translate-y-1/2 md:text-[10px] lg:text-[10.5px] font-bold px-1.5 md:py-0.5 rounded pointer-events-none">Exam</span>
+              </div>
+              <p data-hint="exam" class="text-[10px] leading-tight text-slate-500 dark:text-slate-400 text-center font-medium mt-0.5 ${calc.hintExam ? '' : 'hidden'}">${calc.hintExam}</p>
+              <p data-err="exam" class="text-[10px] leading-tight text-rose-500 text-center font-semibold mt-0.5 ${calc.exValid ? 'hidden' : ''}">0 - 20</p>
+            </td>
+          `;
+        }
+
+        tr.innerHTML = `
+          <td class="md:py-1 lg:py-1.5 md:px-2.5">
+            <div class="font-bold md:text-[13px] lg:text-[13.5px] text-slate-900 dark:text-slate-100 leading-tight whitespace-nowrap">${escapeHtml(mod.name)}</div>
+            ${weightBadge ? `<span class="inline-block text-[9.5px] font-semibold text-slate-400 dark:text-slate-500 tabular-nums mt-0.5" dir="ltr">${escapeHtml(weightBadge)}</span>` : ''}
+          </td>
+          <td class="md:py-1 lg:py-1.5 md:px-2 text-center font-bold md:text-[13px] lg:text-[13.5px] tabular-nums text-slate-700 dark:text-slate-200">${mod.coeff}</td>
+          <td class="md:py-1 lg:py-1.5 md:px-2 text-center font-bold md:text-[13px] lg:text-[13.5px] tabular-nums text-slate-700 dark:text-slate-200">${mod.credit}</td>
+          ${gradeColsDesktop}
+          ${rattrapageMode ? `<td data-rat-cell class="md:py-1 lg:py-1.5 md:px-2 text-center align-middle">${getRattrapageInnerHTML(mod, calc, false)}</td>` : ''}
+          <td class="md:py-1 lg:py-1.5 md:px-2 text-center">
+            <div class="inline-flex items-center justify-center gap-1.5">
+              <span data-avg-pill class="${avgCls} md:min-w-[54px] md:px-2 md:py-0.5 rounded-lg font-bold md:text-[13px] lg:text-[13.5px] tabular-nums text-center transition-colors">${avgText}</span>
+              <span data-contrib title="${contribTitle}" class="md:text-[11px] lg:text-xs font-semibold tabular-nums text-slate-500 dark:text-slate-400 min-w-[36px] text-right" dir="ltr">${contribText}</span>
+            </div>
+          </td>
+          <td class="md:py-1 lg:py-1.5 md:px-2 text-center no-print">
+            <div class="inline-flex items-center justify-center gap-0.5">${getActionButtonsHTML(mod.id)}</div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+
+        // ---- Mobile Card ----
+        const card = document.createElement('div');
+        card.className = 'p-2 space-y-1.5';
+        card.dataset.cardId = mod.id;
+
+        let mobileInputs = '';
+        if (mod.type === 'single_tp') {
+          mobileInputs = `
+            <div class="grid grid-cols-1 gap-1.5">
+              <div>
+                <div class="relative">
+                  <input type="text" inputmode="decimal" data-grade-input data-id="${escapeHtml(mod.id)}" data-field="cc"
+                    value="${escapeHtml(mod.cc)}" placeholder="TP"
+                    class="print-input input-neutral ${calc.ccValid ? '' : 'input-invalid'} w-full h-8 pl-11 pr-2 rounded-lg text-center font-semibold text-xs tabular-nums transition" />
+                  <span class="badge-tp absolute left-1.5 top-1/2 -translate-y-1/2 text-[10px] font-bold px-2 py-0.5 rounded pointer-events-none">TP</span>
+                </div>
+                <p data-err="cc" class="text-[9.5px] leading-tight text-rose-500 text-center font-semibold ${calc.ccValid ? 'hidden' : ''}">0 - 20</p>
+              </div>
+            </div>
+          `;
+        } else if (mod.type === 'single_exam') {
+          mobileInputs = `
+            <div class="grid grid-cols-1 gap-1.5">
+              <div>
+                <div class="relative">
+                  <input type="text" inputmode="decimal" data-grade-input data-id="${escapeHtml(mod.id)}" data-field="exam"
+                    value="${escapeHtml(mod.exam)}" placeholder="Exam"
+                    class="print-input input-neutral ${calc.exValid ? '' : 'input-invalid'} w-full h-8 pl-12 pr-2 rounded-lg text-center font-semibold text-xs tabular-nums transition" />
+                  <span class="badge-exam absolute left-1.5 top-1/2 -translate-y-1/2 text-[10px] font-bold px-1.5 py-0.5 rounded pointer-events-none">Exam</span>
+                </div>
+                <p data-err="exam" class="text-[9.5px] leading-tight text-rose-500 text-center font-semibold ${calc.exValid ? 'hidden' : ''}">0 - 20</p>
+              </div>
+            </div>
+            ${rattrapageMode ? `<div data-rat-cell class="${calc.initialAvg !== null && calc.initialAvg < 10 ? '' : 'hidden'}">${getRattrapageInnerHTML(mod, calc, true)}</div>` : ''}
+          `;
+        } else if (mod.type === 'td_tp_exam') {
+          mobileInputs = `
+            <div class="grid grid-cols-3 gap-1">
+              <div>
+                <div class="relative">
+                  <input type="text" inputmode="decimal" data-grade-input data-id="${escapeHtml(mod.id)}" data-field="cc"
+                    value="${escapeHtml(mod.cc)}" placeholder="TD"
+                    class="print-input input-neutral ${calc.ccValid ? '' : 'input-invalid'} w-full h-8 pl-[1.9rem] pr-1 rounded-lg text-center font-semibold text-[11.5px] tabular-nums transition" />
+                  <span class="badge-td absolute left-1 top-1/2 -translate-y-1/2 text-[9px] font-bold px-1 py-0.5 rounded pointer-events-none">TD</span>
+                </div>
+                <p data-hint="cc" class="text-[9px] leading-tight text-slate-500 dark:text-slate-400 text-center font-medium mt-0.5 ${calc.hintCC ? '' : 'hidden'}">${calc.hintCC}</p>
+                <p data-err="cc" class="text-[9px] leading-tight text-rose-500 text-center font-semibold ${calc.ccValid ? 'hidden' : ''}">0-20</p>
+              </div>
+              <div>
+                <div class="relative">
+                  <input type="text" inputmode="decimal" data-grade-input data-id="${escapeHtml(mod.id)}" data-field="tp"
+                    value="${escapeHtml(mod.tp)}" placeholder="TP"
+                    class="print-input input-neutral ${calc.tpValid ? '' : 'input-invalid'} w-full h-8 pl-[1.9rem] pr-1 rounded-lg text-center font-semibold text-[11.5px] tabular-nums transition" />
+                  <span class="badge-tp absolute left-1 top-1/2 -translate-y-1/2 text-[9px] font-bold px-1 py-0.5 rounded pointer-events-none">TP</span>
+                </div>
+                <p data-hint="tp" class="text-[9px] leading-tight text-slate-500 dark:text-slate-400 text-center font-medium mt-0.5 ${calc.hintTP ? '' : 'hidden'}">${calc.hintTP}</p>
+                <p data-err="tp" class="text-[9px] leading-tight text-rose-500 text-center font-semibold ${calc.tpValid ? 'hidden' : ''}">0-20</p>
+              </div>
+              <div>
+                <div class="relative">
+                  <input type="text" inputmode="decimal" data-grade-input data-id="${escapeHtml(mod.id)}" data-field="exam"
+                    value="${escapeHtml(mod.exam)}" placeholder="Exam"
+                    class="print-input input-neutral ${calc.exValid ? '' : 'input-invalid'} w-full h-8 pl-[2.45rem] pr-1 rounded-lg text-center font-semibold text-[11.5px] tabular-nums transition" />
+                  <span class="badge-exam absolute left-1 top-1/2 -translate-y-1/2 text-[8.5px] font-bold px-1 py-0.5 rounded pointer-events-none">Exam</span>
+                </div>
+                <p data-hint="exam" class="text-[9px] leading-tight text-slate-500 dark:text-slate-400 text-center font-medium mt-0.5 ${calc.hintExam ? '' : 'hidden'}">${calc.hintExam}</p>
+                <p data-err="exam" class="text-[9px] leading-tight text-rose-500 text-center font-semibold ${calc.exValid ? 'hidden' : ''}">0-20</p>
+              </div>
+            </div>
+            ${rattrapageMode ? `<div data-rat-cell class="${calc.initialAvg !== null && calc.initialAvg < 10 ? '' : 'hidden'}">${getRattrapageInnerHTML(mod, calc, true)}</div>` : ''}
+          `;
+        } else {
+          mobileInputs = `
+            <div class="grid grid-cols-2 gap-1.5">
+              <div>
+                <div class="relative">
+                  <input type="text" inputmode="decimal" data-grade-input data-id="${escapeHtml(mod.id)}" data-field="cc"
+                    value="${escapeHtml(mod.cc)}" placeholder="${ccLabel}"
+                    class="print-input input-neutral ${calc.ccValid ? '' : 'input-invalid'} w-full h-8 pl-10 pr-2 rounded-lg text-center font-semibold text-xs tabular-nums transition" />
+                  <span class="${ccBadge} absolute left-1.5 top-1/2 -translate-y-1/2 text-[10px] font-bold px-1.5 py-0.5 rounded pointer-events-none">${ccLabel}</span>
+                </div>
+                <p data-hint="cc" class="text-[9.5px] leading-tight text-slate-500 dark:text-slate-400 text-center font-medium mt-0.5 ${calc.hintCC ? '' : 'hidden'}">${calc.hintCC}</p>
+                <p data-err="cc" class="text-[9.5px] leading-tight text-rose-500 text-center font-semibold ${calc.ccValid ? 'hidden' : ''}">0 - 20</p>
+              </div>
+              <div>
+                <div class="relative">
+                  <input type="text" inputmode="decimal" data-grade-input data-id="${escapeHtml(mod.id)}" data-field="exam"
+                    value="${escapeHtml(mod.exam)}" placeholder="Exam"
+                    class="print-input input-neutral ${calc.exValid ? '' : 'input-invalid'} w-full h-8 pl-12 pr-2 rounded-lg text-center font-semibold text-xs tabular-nums transition" />
+                  <span class="badge-exam absolute left-1.5 top-1/2 -translate-y-1/2 text-[10px] font-bold px-1.5 py-0.5 rounded pointer-events-none">Exam</span>
+                </div>
+                <p data-hint="exam" class="text-[9.5px] leading-tight text-slate-500 dark:text-slate-400 text-center font-medium mt-0.5 ${calc.hintExam ? '' : 'hidden'}">${calc.hintExam}</p>
+                <p data-err="exam" class="text-[9.5px] leading-tight text-rose-500 text-center font-semibold ${calc.exValid ? 'hidden' : ''}">0 - 20</p>
+              </div>
+            </div>
+            ${rattrapageMode ? `<div data-rat-cell class="${calc.initialAvg !== null && calc.initialAvg < 10 ? '' : 'hidden'}">${getRattrapageInnerHTML(mod, calc, true)}</div>` : ''}
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <h3 class="font-extrabold text-[13px] text-slate-900 dark:text-slate-100 truncate">${escapeHtml(mod.name)}</h3>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-[#1e293b] text-slate-500 dark:text-slate-400 tabular-nums shrink-0">م${mod.coeff} ر${mod.credit}</span>
+              ${weightBadge ? `<span class="text-[9.5px] font-semibold text-slate-400 dark:text-slate-500 tabular-nums shrink-0" dir="ltr">${escapeHtml(weightBadge)}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <span data-contrib title="${contribTitle}" class="text-[10px] font-bold tabular-nums text-slate-500 dark:text-slate-400" dir="ltr">${contribText}</span>
+              <span data-avg-pill class="${avgCls} min-w-[46px] px-1.5 py-0.5 rounded-lg font-extrabold text-xs tabular-nums text-center">${avgText}</span>
+              <div class="flex items-center no-print">${getActionButtonsHTML(mod.id, true)}</div>
+            </div>
+          </div>
+          ${mobileInputs}
+        `;
+        mobileList.appendChild(card);
+      });
+
+      bindRowEvents();
+      updateSummary();
+    }
+
+    function updateSingleRowDOM(modId) {
+      const mod = modules.find(m => m.id === modId);
+      if (!mod) return;
+      const calc = computeModule(mod);
+      const totalCoeff = modules.reduce((s, m) => s + m.coeff, 0);
+      const avgText = calc.finalAvg !== null ? calc.finalAvg.toFixed(2) : '—';
+      const avgCls = resultPillClass(calc.finalAvg);
+      const contribText = formatContribution(calc.finalAvg, mod.coeff, totalCoeff);
+
+      document.querySelectorAll(`[data-row-id="${modId}"], [data-card-id="${modId}"]`).forEach(container => {
+        const isMobile = container.hasAttribute('data-card-id');
+        const pill = container.querySelector('[data-avg-pill]');
+        if (pill) {
+          pill.textContent = avgText;
+          pill.className = isMobile
+            ? `${avgCls} min-w-[46px] px-1.5 py-0.5 rounded-lg font-extrabold text-xs tabular-nums text-center`
+            : `${avgCls} md:min-w-[54px] md:px-2 md:py-0.5 rounded-lg font-bold md:text-[13px] lg:text-[13.5px] tabular-nums text-center transition-colors`;
+        }
+        const contrib = container.querySelector('[data-contrib]');
+        if (contrib) contrib.textContent = contribText;
+
+        const hintCC = container.querySelector('[data-hint="cc"]');
+        if (hintCC) { hintCC.textContent = calc.hintCC; hintCC.classList.toggle('hidden', !calc.hintCC); }
+        const hintTP = container.querySelector('[data-hint="tp"]');
+        if (hintTP) { hintTP.textContent = calc.hintTP; hintTP.classList.toggle('hidden', !calc.hintTP); }
+        const hintExam = container.querySelector('[data-hint="exam"]');
+        if (hintExam) { hintExam.textContent = calc.hintExam; hintExam.classList.toggle('hidden', !calc.hintExam); }
+
+        const errCC = container.querySelector('[data-err="cc"]');
+        if (errCC) errCC.classList.toggle('hidden', calc.ccValid);
+        const errTP = container.querySelector('[data-err="tp"]');
+        if (errTP) errTP.classList.toggle('hidden', calc.tpValid);
+        const errExam = container.querySelector('[data-err="exam"]');
+        if (errExam) errExam.classList.toggle('hidden', calc.exValid);
+
+        const ccInput = container.querySelector('[data-field="cc"]');
+        if (ccInput) ccInput.classList.toggle('input-invalid', !calc.ccValid);
+        const tpInput = container.querySelector('[data-field="tp"]');
+        if (tpInput) tpInput.classList.toggle('input-invalid', !calc.tpValid);
+        const exInput = container.querySelector('[data-field="exam"]');
+        if (exInput) exInput.classList.toggle('input-invalid', !calc.exValid);
+
+        if (rattrapageMode) {
+          const ratCell = container.querySelector('[data-rat-cell]');
+          if (ratCell) {
+            const activeField = document.activeElement?.dataset?.field;
+            const activeId = document.activeElement?.dataset?.id;
+            const typingRatHere = activeField === 'rattrapage' && activeId === mod.id;
+            if (isMobile) {
+              ratCell.classList.toggle('hidden', !(mod.type !== 'single_tp' && calc.initialAvg !== null && calc.initialAvg < 10));
+            }
+            if (typingRatHere) {
+              const rHint = ratCell.querySelector('[data-hint="rat"]');
+              if (rHint) { rHint.textContent = calc.hintRat; rHint.classList.toggle('hidden', !calc.hintRat); }
+              const rNote = ratCell.querySelector('[data-rat-note]');
+              if (rNote) {
+                rNote.textContent = calc.ratNote;
+                rNote.className = `text-[9.5px] leading-tight text-center font-bold mt-0.5 ${calc.usedRat ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'} ${calc.ratNote ? '' : 'hidden'}`;
+              }
+              const rErr = ratCell.querySelector('[data-err="rat"]');
+              if (rErr) rErr.classList.toggle('hidden', calc.ratValid);
+              const rInp = ratCell.querySelector('[data-field="rattrapage"]');
+              if (rInp) rInp.classList.toggle('input-invalid', !calc.ratValid);
+            } else {
+              ratCell.innerHTML = getRattrapageInnerHTML(mod, calc, isMobile);
+              bindGradeInputEvents(ratCell);
+            }
+          }
+        }
+      });
+
+      updateSummary();
+    }
+
+    function computeSemesterStats() {
+      const totalCoeff = modules.reduce((s, m) => s + m.coeff, 0);
+      const totalCredit = modules.reduce((s, m) => s + m.credit, 0);
+      let enteredCount = 0;
+      let passedCount = 0;
+      let enteredCoeff = 0;
+      let weightedSum = 0;
+      let initialWeightedSum = 0;
+      let directCredit = 0;
+      let firstBelow10Id = null;
+      let below10Count = 0;
+
+      modules.forEach(m => {
+        const c = computeModule(m);
+        if (c.finalAvg !== null) {
+          enteredCount++;
+          enteredCoeff += m.coeff;
+          weightedSum += c.finalAvg * m.coeff;
+          initialWeightedSum += (c.initialAvg !== null ? c.initialAvg : c.finalAvg) * m.coeff;
+          if (c.finalAvg >= 10) {
+            passedCount++;
+            directCredit += m.credit;
+          } else {
+            below10Count++;
+            if (!firstBelow10Id) firstBelow10Id = m.id;
+          }
+        }
+      });
+
+      const gpa = enteredCount > 0 && totalCoeff > 0 ? weightedSum / totalCoeff : null;
+      const initialGpa = enteredCount > 0 && totalCoeff > 0 ? initialWeightedSum / totalCoeff : null;
+      const ratDiff = (rattrapageMode && gpa !== null && initialGpa !== null) ? (gpa - initialGpa) : 0;
+      const earnedCredit = gpa !== null && gpa >= 10 ? totalCredit : directCredit;
+
+      let statusText = 'ابدأ الإدخال';
+      let statusType = 'neutral';
+      if (enteredCount > 0) {
+        if (gpa >= 10) {
+          statusText = (passedCount === modules.length) ? 'ناجح' : 'ناجح بالتعويض';
+          statusType = 'pass';
+        } else if (enteredCount < modules.length) {
+          statusText = `قيد الإدخال (${enteredCount}/${modules.length})`;
+          statusType = 'fail';
+        } else {
+          statusText = 'مؤجل / استدراك';
+          statusType = 'fail';
+        }
+      }
+
+      return { totalCoeff, totalCredit, enteredCount, passedCount, enteredCoeff, gpa, initialGpa, ratDiff, earnedCredit, statusText, statusType, below10Count, firstBelow10Id };
+    }
+
+    function updateSummary() {
+      const st = computeSemesterStats();
+      const gpaEl = document.getElementById('kpi-gpa');
+      const gpaBar = document.getElementById('kpi-gpa-bar');
+      const ratDiffEl = document.getElementById('kpi-rat-diff');
+      const statusBadge = document.getElementById('kpi-status-badge');
+      const stickyGpa = document.getElementById('sticky-gpa');
+      const stickyRatDiff = document.getElementById('sticky-rat-diff');
+      const stickyStatus = document.getElementById('sticky-status');
+      const below10Btn = document.getElementById('sticky-below10-btn');
+
+      document.getElementById('kpi-total-coeff').textContent = st.totalCoeff;
+      document.getElementById('rules-total-coeffs').textContent = st.totalCoeff;
+      document.getElementById('kpi-coeff-progress').textContent = `${st.enteredCoeff}/${st.totalCoeff}`;
+      document.getElementById('kpi-modules-entered').textContent = `${st.enteredCount}/${modules.length}`;
+      document.getElementById('kpi-passed-count').textContent = `${st.passedCount}/${modules.length}`;
+      document.getElementById('kpi-earned-credit').textContent = st.earnedCredit;
+      document.getElementById('kpi-total-credit').textContent = st.totalCredit;
+      document.getElementById('kpi-credit-ratio').textContent = `${st.earnedCredit}/${st.totalCredit}`;
+      document.getElementById('sticky-credit-text').textContent = `${st.earnedCredit}/${st.totalCredit}`;
+
+      const creditPct = st.totalCredit > 0 ? Math.min(100, (st.earnedCredit / st.totalCredit) * 100) : 0;
+      document.getElementById('kpi-credit-bar').style.width = `${creditPct}%`;
+      document.getElementById('sticky-credit-bar').style.width = `${creditPct}%`;
+
+      if (st.gpa === null) {
+        gpaEl.textContent = '—';
+        gpaEl.className = 'text-xl md:text-2xl font-black tabular-nums leading-none text-slate-400';
+        gpaBar.style.width = '0%';
+        gpaBar.className = 'h-full rounded-full bg-slate-400 transition-all duration-300';
+        stickyGpa.textContent = '—';
+        stickyGpa.className = 'res-neutral px-2 md:px-2.5 py-0.5 rounded-lg text-sm md:text-base font-black tabular-nums transition-colors';
+      } else {
+        const pass = st.gpa >= 10;
+        gpaEl.textContent = st.gpa.toFixed(2);
+        gpaEl.className = `text-xl md:text-2xl font-black tabular-nums leading-none ${pass ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+        gpaBar.style.width = `${Math.min(100, (st.gpa / 20) * 100)}%`;
+        gpaBar.className = `h-full rounded-full transition-all duration-300 ${pass ? 'bg-emerald-500' : 'bg-rose-500'}`;
+        stickyGpa.textContent = st.gpa.toFixed(2);
+        stickyGpa.className = `${pass ? 'res-pass' : 'res-fail'} px-2 md:px-2.5 py-0.5 rounded-lg text-sm md:text-base font-black tabular-nums transition-colors`;
+      }
+
+      const showDiff = st.ratDiff > 0.004;
+      ratDiffEl.textContent = showDiff ? `↑ +${st.ratDiff.toFixed(2)}` : '';
+      ratDiffEl.classList.toggle('hidden', !showDiff);
+      stickyRatDiff.textContent = showDiff ? `↑ +${st.ratDiff.toFixed(2)}` : '';
+      stickyRatDiff.classList.toggle('hidden', !showDiff);
+
+      const stCls = st.statusType === 'pass' ? 'res-pass' : (st.statusType === 'fail' ? 'res-fail' : 'res-neutral');
+      statusBadge.textContent = st.statusText;
+      statusBadge.className = `${stCls} inline-flex items-center justify-center px-2.5 py-1 rounded-xl text-xs md:text-[13px] font-extrabold transition-colors`;
+      stickyStatus.textContent = st.statusText;
+      stickyStatus.className = `${stCls} px-2 md:px-2.5 py-0.5 rounded-lg text-[11px] md:text-xs font-extrabold transition-colors`;
+
+      if (st.below10Count > 0) {
+        below10Btn.textContent = `<10: ${st.below10Count}`;
+        below10Btn.dataset.jumpId = st.firstBelow10Id;
+        below10Btn.classList.remove('hidden');
+      } else {
+        below10Btn.classList.add('hidden');
+      }
+    }
+
+    // ==============================
+    // Events Binding
+    // ==============================
+    function bindGradeInputEvents(scope = document) {
+      scope.querySelectorAll('[data-grade-input]').forEach(inp => {
+        if (inp.dataset.bound === '1') return;
+        inp.dataset.bound = '1';
+
+        inp.addEventListener('input', () => {
+          const id = inp.dataset.id;
+          const field = inp.dataset.field;
+          const mod = modules.find(m => m.id === id);
+          if (!mod) return;
+          mod[field] = inp.value;
+          saveModules();
+          updateSingleRowDOM(id);
+        });
+
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const isMobile = window.innerWidth < 768;
+            const list = Array.from(document.querySelectorAll(isMobile ? '#mobile-list [data-grade-input]' : '#desktop-tbody [data-grade-input]'));
+            const idx = list.indexOf(inp);
+            if (idx >= 0 && idx < list.length - 1) {
+              list[idx + 1].focus();
+              list[idx + 1].select();
+            }
+          }
+        });
+      });
+    }
+
+    function bindRowEvents() {
+      bindGradeInputEvents(document);
+      document.querySelectorAll('[data-edit-id]').forEach(btn => {
+        btn.addEventListener('click', () => openModuleModal(btn.dataset.editId));
+      });
+      document.querySelectorAll('[data-delete-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.deleteId;
+          const idx = modules.findIndex(m => m.id === id);
+          if (idx === -1) return;
+          undoSnapshot = {
+            modules: JSON.parse(JSON.stringify(modules)),
+            label: `تم حذف "${modules[idx].name}"`
+          };
+          modules.splice(idx, 1);
+          saveModules();
+          renderAll();
+          showUndoToast(undoSnapshot.label, true);
+        });
+      });
+    }
+
+    document.getElementById('btn-rattrapage').addEventListener('click', () => {
+      rattrapageMode = !rattrapageMode;
+      saveRattrapageMode();
+      renderAll();
+      showUndoToast(rattrapageMode ? 'تم تفعيل وضع الاستدراك (لامتحان Exam فقط)' : 'تم إيقاف وضع الاستدراك (نقاطك محفوظة)', false);
+    });
+
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      undoSnapshot = {
+        modules: JSON.parse(JSON.stringify(modules)),
+        label: 'تم مسح جميع النقاط'
+      };
+      modules.forEach(m => { m.cc = ''; m.tp = ''; m.exam = ''; m.rattrapage = ''; });
+      saveModules();
+      renderAll();
+      showUndoToast(undoSnapshot.label, true);
+    });
+
+    document.getElementById('sticky-below10-btn').addEventListener('click', (e) => {
+      const id = e.currentTarget.dataset.jumpId;
+      if (!id) return;
+      const isMobile = window.innerWidth < 768;
+      const target = document.querySelector(isMobile ? `[data-card-id="${id}"]` : `[data-row-id="${id}"]`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.add('ring-2', 'ring-rose-400');
+        setTimeout(() => target.classList.remove('ring-2', 'ring-rose-400'), 1400);
+      }
+    });
+
+    // ==============================
+    // Undo Toast
+    // ==============================
+    const undoToast = document.getElementById('undo-toast');
+    const undoMsg = document.getElementById('undo-toast-msg');
+    const undoBtn = document.getElementById('undo-btn');
+    const undoProgress = document.getElementById('undo-progress');
+
+    function hideUndoToast() {
+      undoToast.classList.add('hidden');
+      if (undoTimer) { clearTimeout(undoTimer); undoTimer = null; }
+    }
+
+    function showUndoToast(message, showUndo = false) {
+      undoMsg.textContent = message;
+      undoBtn.classList.toggle('hidden', !showUndo);
+      undoToast.classList.remove('hidden');
+      undoProgress.classList.remove('undo-bar-anim');
+      void undoProgress.offsetWidth;
+      undoProgress.classList.add('undo-bar-anim');
+      if (undoTimer) clearTimeout(undoTimer);
+      undoTimer = setTimeout(() => {
+        undoToast.classList.add('hidden');
+        undoSnapshot = null;
+      }, 7000);
+    }
+
+    document.getElementById('undo-close').addEventListener('click', hideUndoToast);
+    document.getElementById('undo-btn').addEventListener('click', () => {
+      if (undoSnapshot && Array.isArray(undoSnapshot.modules)) {
+        modules = undoSnapshot.modules;
+        undoSnapshot = null;
+        saveModules();
+        renderAll();
+      }
+      hideUndoToast();
+    });
+
+    // ==============================
+    // Rules Modal
+    // ==============================
+    const rulesModal = document.getElementById('rules-modal');
+    function openRules() { rulesModal.classList.remove('hidden'); rulesModal.classList.add('flex'); }
+    function closeRules() { rulesModal.classList.add('hidden'); rulesModal.classList.remove('flex'); }
+    document.getElementById('btn-rules').addEventListener('click', openRules);
+    document.getElementById('close-rules-modal').addEventListener('click', closeRules);
+    rulesModal.addEventListener('click', (e) => { if (e.target === rulesModal) closeRules(); });
+
+    // ==============================
+    // Add / Edit Module Modal (Flexible Weights)
+    // ==============================
+    const moduleModal = document.getElementById('module-modal');
+    const weightsSection = document.getElementById('modal-weights-section');
+    const wTdInput = document.getElementById('modal-w-td');
+    const wTpInput = document.getElementById('modal-w-tp');
+    const wExamInput = document.getElementById('modal-w-exam');
+    const wTdWrap = document.getElementById('modal-wtd-wrap');
+    const wTpWrap = document.getElementById('modal-wtp-wrap');
+    const wInputsGrid = document.getElementById('modal-weight-inputs');
+    const wPresetsEl = document.getElementById('modal-weight-presets');
+    const wSumEl = document.getElementById('modal-weights-sum');
+    const wErrEl = document.getElementById('modal-weights-err');
+
+    function getSelectedModalType() {
+      const checked = document.querySelector('input[name="modal-type"]:checked');
+      return checked ? checked.value : 'td_exam';
+    }
+
+    function updateWeightsSumValidation() {
+      const type = getSelectedModalType();
+      if (type === 'single_tp' || type === 'single_exam') {
+        wErrEl.classList.add('hidden');
+        return true;
+      }
+      const td = type === 'tp_exam' ? 0 : (Number(wTdInput.value) || 0);
+      const tp = type === 'td_exam' ? 0 : (Number(wTpInput.value) || 0);
+      const ex = Number(wExamInput.value) || 0;
+      const sum = Math.round((td + tp + ex) * 100) / 100;
+      const ok = Math.abs(sum - 100) < 0.05 && td >= 0 && tp >= 0 && ex >= 0;
+      wSumEl.textContent = `المجموع: ${sum}%`;
+      wSumEl.className = ok
+        ? 'text-[10.5px] font-bold tabular-nums text-emerald-600 dark:text-emerald-400'
+        : 'text-[10.5px] font-bold tabular-nums text-rose-500';
+      wErrEl.classList.toggle('hidden', ok);
+      return ok;
+    }
+
+    function configureModalWeightsUI(type, presetWeights = null) {
+      const isSingle = type === 'single_tp' || type === 'single_exam';
+      weightsSection.classList.toggle('hidden', isSingle);
+      if (isSingle) return;
+
+      const w = presetWeights || getDefaultWeights(type);
+      wTdWrap.classList.toggle('hidden', type === 'tp_exam');
+      wTpWrap.classList.toggle('hidden', type === 'td_exam');
+      wInputsGrid.className = type === 'td_tp_exam' ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-2 gap-2';
+
+      wTdInput.value = w.wTd;
+      wTpInput.value = w.wTp;
+      wExamInput.value = w.wExam;
+
+      const presets = type === 'td_tp_exam'
+        ? [
+            { label: '20% / 20% / 60%', td: 20, tp: 20, ex: 60 },
+            { label: '25% / 25% / 50%', td: 25, tp: 25, ex: 50 },
+            { label: '15% / 15% / 70%', td: 15, tp: 15, ex: 70 },
+          ]
+        : [
+            { label: '40% / 60%', td: type === 'td_exam' ? 40 : 0, tp: type === 'tp_exam' ? 40 : 0, ex: 60 },
+            { label: '50% / 50%', td: type === 'td_exam' ? 50 : 0, tp: type === 'tp_exam' ? 50 : 0, ex: 50 },
+            { label: '33% / 67%', td: type === 'td_exam' ? 33 : 0, tp: type === 'tp_exam' ? 33 : 0, ex: 67 },
+          ];
+
+      wPresetsEl.innerHTML = presets.map(p => `
+        <button type="button" data-weight-preset data-td="${p.td}" data-tp="${p.tp}" data-ex="${p.ex}"
+          class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-[#334155] bg-white dark:bg-[#1e293b] hover:border-blue-500 text-[10.5px] font-bold text-slate-700 dark:text-slate-200 tabular-nums transition" dir="ltr">${p.label}</button>
+      `).join('');
+
+      wPresetsEl.querySelectorAll('[data-weight-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          wTdInput.value = btn.dataset.td;
+          wTpInput.value = btn.dataset.tp;
+          wExamInput.value = btn.dataset.ex;
+          updateWeightsSumValidation();
+        });
+      });
+
+      updateWeightsSumValidation();
+    }
+
+    document.querySelectorAll('input[name="modal-type"]').forEach(radio => {
+      radio.addEventListener('change', () => configureModalWeightsUI(getSelectedModalType()));
+    });
+    [wTdInput, wTpInput, wExamInput].forEach(inp => inp.addEventListener('input', updateWeightsSumValidation));
+
+    function openModuleModal(editId = '') {
+      const form = document.getElementById('module-form');
+      form.reset();
+      document.getElementById('modal-edit-id').value = editId;
+
+      if (editId) {
+        const mod = modules.find(m => m.id === editId);
+        if (!mod) return;
+        document.getElementById('module-modal-title').textContent = 'تعديل المادة';
+        document.getElementById('module-modal-submit').textContent = 'حفظ التعديلات';
+        document.getElementById('modal-name').value = mod.name;
+        document.getElementById('modal-coeff').value = mod.coeff;
+        document.getElementById('modal-credit').value = mod.credit;
+        const radio = document.querySelector(`input[name="modal-type"][value="${mod.type}"]`);
+        if (radio) radio.checked = true;
+        configureModalWeightsUI(mod.type, { wTd: mod.wTd, wTp: mod.wTp, wExam: mod.wExam });
+      } else {
+        document.getElementById('module-modal-title').textContent = 'إضافة مادة جديدة';
+        document.getElementById('module-modal-submit').textContent = 'إضافة';
+        configureModalWeightsUI('td_exam');
+      }
+
+      moduleModal.classList.remove('hidden');
+      moduleModal.classList.add('flex');
+      document.getElementById('modal-name').focus();
+    }
+
+    function closeModuleModal() {
+      moduleModal.classList.add('hidden');
+      moduleModal.classList.remove('flex');
+    }
+
+    document.getElementById('btn-add').addEventListener('click', () => openModuleModal(''));
+    document.getElementById('close-module-modal').addEventListener('click', closeModuleModal);
+    document.getElementById('cancel-module-modal').addEventListener('click', closeModuleModal);
+    moduleModal.addEventListener('click', (e) => { if (e.target === moduleModal) closeModuleModal(); });
+
+    document.getElementById('module-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('modal-edit-id').value;
+      const name = document.getElementById('modal-name').value.trim();
+      const coeff = Math.max(1, parseInt(document.getElementById('modal-coeff').value, 10) || 1);
+      const credit = Math.max(0, parseInt(document.getElementById('modal-credit').value, 10) || 0);
+      const type = getSelectedModalType();
+      if (!name || !updateWeightsSumValidation()) return;
+
+      const rawW = (type === 'single_tp' || type === 'single_exam')
+        ? getDefaultWeights(type)
+        : normalizeWeights(type, type === 'tp_exam' ? 0 : wTdInput.value, type === 'td_exam' ? 0 : wTpInput.value, wExamInput.value);
+
+      if (editId) {
+        const mod = modules.find(m => m.id === editId);
+        if (mod) {
+          const prevType = mod.type;
+          if (type === 'single_tp' && prevType !== 'single_tp') {
+            if (!mod.cc && prevType === 'td_tp_exam' && mod.tp) mod.cc = mod.tp;
+            else if (!mod.cc && mod.exam) mod.cc = mod.exam;
+          } else if (type === 'single_exam' && prevType !== 'single_exam') {
+            if (!mod.exam && mod.cc) mod.exam = mod.cc;
+          } else if (type === 'td_tp_exam' && prevType === 'tp_exam') {
+            if (!mod.tp && mod.cc) { mod.tp = mod.cc; mod.cc = ''; }
+          } else if (type === 'tp_exam' && prevType === 'td_tp_exam') {
+            if (mod.tp) mod.cc = mod.tp;
+          }
+          mod.name = name; mod.coeff = coeff; mod.credit = credit; mod.type = type;
+          mod.wTd = rawW.wTd; mod.wTp = rawW.wTp; mod.wExam = rawW.wExam;
+          saveModules();
+          renderAll();
+          showUndoToast('تم حفظ التعديلات', false);
+        }
+      } else {
+        modules.push({
+          id: 'm_' + Date.now(), name, coeff, credit, type,
+          wTd: rawW.wTd, wTp: rawW.wTp, wExam: rawW.wExam,
+          cc: '', tp: '', exam: '', rattrapage: ''
+        });
+        saveModules();
+        renderAll();
+        showUndoToast(`تمت إضافة "${name}"`, false);
+      }
+      closeModuleModal();
+    });
+
+    // ==============================
+    // Helpers: Download & Safe Clipboard
+    // ==============================
+    function isSandboxedPreview() {
+      try { return window.self !== window.top; } catch { return true; }
+    }
+
+    function downloadFileBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function copyTextSafe(text, successMsg, failMsg = 'تعذر النسخ التلقائي على هذا المتصفح') {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.pointerEvents = 'none';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) {
+          showUndoToast(successMsg, false);
+          return true;
+        }
+      } catch {}
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showUndoToast(successMsg, false))
+          .catch(() => showUndoToast(failMsg, false));
+        return true;
+      }
+      showUndoToast(failMsg, false);
+      return false;
+    }
+
+    // ==============================
+    // Print & Export Modal
+    // ==============================
+    const printModal = document.getElementById('print-modal');
+
+    function getReportSnapshot() {
+      const st = computeSemesterStats();
+      const dateStr = new Date().toLocaleDateString('ar-DZ', { year: 'numeric', month: '2-digit', day: '2-digit' });
+      const rows = modules.map(mod => {
+        const calc = computeModule(mod);
+        const isTP = mod.type === 'tp_exam' || mod.type === 'single_tp';
+        const ccLabel = isTP ? 'TP' : 'TD';
+        const ccNorm = formatGradeForExport(mod.cc);
+        const tpNorm = formatGradeForExport(mod.tp);
+        const exNorm = formatGradeForExport(mod.exam);
+        const ratNorm = formatGradeForExport(mod.rattrapage);
+
+        let ccDisplay = `${ccNorm} (${ccLabel})`;
+        if (mod.type === 'single_exam') ccDisplay = '—';
+        else if (mod.type === 'td_tp_exam') ccDisplay = `${ccNorm} TD / ${tpNorm} TP`;
+
+        return {
+          name: mod.name,
+          coeff: mod.coeff,
+          credit: mod.credit,
+          type: mod.type,
+          weightBadge: getWeightBadgeText(mod),
+          ccLabel,
+          ccText: mod.type === 'single_exam' ? '—' : ccNorm,
+          tpText: tpNorm,
+          ccDisplay,
+          examText: mod.type === 'single_tp' ? '—' : exNorm,
+          ratText: mod.type === 'single_tp' ? 'لا يوجد' : ratNorm,
+          usedRat: calc.usedRat,
+          finalAvg: calc.finalAvg,
+          avgText: calc.finalAvg !== null ? calc.finalAvg.toFixed(2) : '—',
+          contribText: formatContribution(calc.finalAvg, mod.coeff, st.totalCoeff),
+        };
+      });
+
+      return { stats: st, dateStr, rattrapageMode, rows };
+    }
+
+    function openPrintModal() {
+      const snap = getReportSnapshot();
+      const bodyRows = snap.rows.map(r => {
+        const pillCls = r.finalAvg === null
+          ? 'text-slate-500 bg-slate-100'
+          : (r.finalAvg >= 10 ? 'text-emerald-700 bg-emerald-50' : 'text-rose-700 bg-rose-50');
+        let tdTpHtml = `${escapeHtml(r.ccText)} <span class="text-[9px] text-slate-400">${r.ccLabel}</span>`;
+        if (r.type === 'single_exam') tdTpHtml = '—';
+        else if (r.type === 'td_tp_exam') tdTpHtml = `<span dir="ltr">${escapeHtml(r.ccText)} <span class="text-[9px] text-slate-400">TD</span> / ${escapeHtml(r.tpText)} <span class="text-[9px] text-slate-400">TP</span></span>`;
+        return `
+          <tr class="border-b border-slate-100 last:border-b-0">
+            <td class="py-1.5 px-2 font-bold text-slate-900">${escapeHtml(r.name)}${r.weightBadge ? ` <span class="text-[9px] font-semibold text-slate-400" dir="ltr">(${escapeHtml(r.weightBadge)})</span>` : ''}</td>
+            <td class="py-1.5 px-1.5 text-center tabular-nums text-slate-700">${r.coeff}</td>
+            <td class="py-1.5 px-1.5 text-center tabular-nums text-slate-700">${r.credit}</td>
+            <td class="py-1.5 px-1.5 text-center tabular-nums text-slate-700">${tdTpHtml}</td>
+            <td class="py-1.5 px-1.5 text-center tabular-nums text-slate-700">${escapeHtml(r.examText)}</td>
+            ${snap.rattrapageMode ? `<td class="py-1.5 px-1.5 text-center tabular-nums ${r.usedRat ? 'text-emerald-700 font-bold' : 'text-slate-600'}">${escapeHtml(r.ratText)}</td>` : ''}
+            <td class="py-1.5 px-1.5 text-center"><span class="inline-block min-w-[44px] px-1.5 py-0.5 rounded font-bold tabular-nums ${pillCls}">${r.avgText}</span></td>
+            <td class="py-1.5 px-1.5 text-center tabular-nums text-slate-500" dir="ltr">${r.contribText}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('print-preview-area').innerHTML = `
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
+          <div>
+            <h4 class="font-black text-sm text-slate-900">GPA CALCULATOR — كشف النقاط</h4>
+            <p class="text-[10.5px] text-slate-500">التاريخ: ${snap.dateStr}</p>
+          </div>
+          <div class="text-left">
+            <div class="text-base font-black tabular-nums ${snap.stats.gpa !== null && snap.stats.gpa >= 10 ? 'text-emerald-700' : 'text-rose-700'}">${snap.stats.gpa !== null ? snap.stats.gpa.toFixed(2) : '—'} / 20</div>
+            <div class="text-[10.5px] font-bold text-slate-600">${snap.stats.statusText} • الرصيد ${snap.stats.earnedCredit}/${snap.stats.totalCredit}</div>
+          </div>
+        </div>
+        <table class="w-full text-[11px] text-right">
+          <thead>
+            <tr class="bg-slate-100 text-slate-600 font-bold border-b border-slate-200">
+              <th class="py-1.5 px-2">المادة</th>
+              <th class="py-1.5 px-1.5 text-center">م</th>
+              <th class="py-1.5 px-1.5 text-center">ر</th>
+              <th class="py-1.5 px-1.5 text-center">TD/TP</th>
+              <th class="py-1.5 px-1.5 text-center">Exam</th>
+              ${snap.rattrapageMode ? '<th class="py-1.5 px-1.5 text-center">استدراك</th>' : ''}
+              <th class="py-1.5 px-1.5 text-center">المعدل</th>
+              <th class="py-1.5 px-1.5 text-center">المساهمة</th>
+            </tr>
+          </thead>
+          <tbody>${bodyRows}</tbody>
+        </table>
+      `;
+
+      document.getElementById('print-sandbox-note').classList.toggle('hidden', !isSandboxedPreview());
+      printModal.classList.remove('hidden');
+      printModal.classList.add('flex');
+    }
+
+    function closePrintModal() {
+      printModal.classList.add('hidden');
+      printModal.classList.remove('flex');
+    }
+
+    function exportPrintableHtml() {
+      const snap = getReportSnapshot();
+      const rowsHtml = snap.rows.map(r => {
+        const bg = r.finalAvg === null ? '#f1f5f9;color:#475569' : (r.finalAvg >= 10 ? '#dcfce7;color:#166534' : '#fee2e2;color:#991b1b');
+        let tdTpHtml = `${escapeHtml(r.ccText)} <small style="color:#64748b;">(${r.ccLabel})</small>`;
+        if (r.type === 'single_exam') tdTpHtml = '—';
+        else if (r.type === 'td_tp_exam') tdTpHtml = `<span dir="ltr">${escapeHtml(r.ccText)} TD / ${escapeHtml(r.tpText)} TP</span>`;
+        return `
+          <tr>
+            <td style="text-align:right;font-weight:700;">${escapeHtml(r.name)}${r.weightBadge ? ` <small style="color:#64748b;" dir="ltr">(${escapeHtml(r.weightBadge)})</small>` : ''}</td>
+            <td>${r.coeff}</td><td>${r.credit}</td><td>${tdTpHtml}</td><td>${escapeHtml(r.examText)}</td>
+            ${snap.rattrapageMode ? `<td>${escapeHtml(r.ratText)}</td>` : ''}
+            <td><span class="avg-pill" style="background:${bg};">${r.avgText}</span></td>
+            <td dir="ltr" style="color:#475569;font-weight:600;">${r.contribText}</td>
+          </tr>`;
+      }).join('');
+
+      const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"/><title>كشف النقاط - GPA CALCULATOR</title>
+        <style>body{font-family:Cairo,system-ui,sans-serif;padding:24px;color:#0f172a;max-width:900px;margin:auto;}
+        h1{margin:0;font-size:22px;} .meta{color:#64748b;font-size:13px;margin:4px 0 16px;}
+        table{width:100%;border-collapse:collapse;font-size:13px;} th,td{border:1px solid #cbd5e1;padding:8px;text-align:center;}
+        th{background:#f1f5f9;} .avg-pill{padding:2px 8px;border-radius:6px;font-weight:700;display:inline-block;min-width:48px;}
+        @media print{button{display:none!important;}}</style></head><body>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div><h1>GPA CALCULATOR — كشف النقاط التقديري</h1>
+          <div class="meta">المعدل: <strong>${snap.stats.gpa !== null ? snap.stats.gpa.toFixed(2) : '—'} / 20</strong> | الرصيد: ${snap.stats.earnedCredit}/${snap.stats.totalCredit} | ${snap.stats.statusText} | ${snap.dateStr}</div></div>
+          <button onclick="window.print()" style="padding:8px 16px;border-radius:8px;border:none;background:#2563EB;color:#fff;font-weight:700;cursor:pointer;">طباعة / PDF</button>
+        </div>
+        <table><thead><tr><th style="text-align:right;">المادة</th><th>م</th><th>ر</th><th>TD / TP</th><th>Exam</th>${snap.rattrapageMode ? '<th>استدراك</th>' : ''}<th>المعدل</th><th>المساهمة</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+        </body></html>`;
+      downloadFileBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), 'كشف_النقاط_GPA.html');
+      showUndoToast('تم تحميل ملف HTML الجاهز للطباعة / PDF', false);
+    }
+
+    function buildPlainTextSummary(snap) {
+      const lines = [
+        '📊 GPA CALCULATOR — كشف النقاط',
+        `المعدل الفصلي: ${snap.stats.gpa !== null ? snap.stats.gpa.toFixed(2) : '—'} / 20`,
+        `الرصيد المكتسب: ${snap.stats.earnedCredit} / ${snap.stats.totalCredit}`,
+        `الوضعية: ${snap.stats.statusText}`,
+        '────────────────────',
+      ];
+      snap.rows.forEach(r => {
+        const parts = [`${r.name} (م${r.coeff}، ر${r.credit}): ${r.avgText}`];
+        if (r.type === 'single_tp') parts.push(`[TP: ${r.ccText}]`);
+        else if (r.type === 'single_exam') parts.push(`[Exam: ${r.examText}${snap.rattrapageMode && r.ratText !== '—' ? ` | استدراك: ${r.ratText}` : ''}]`);
+        else if (r.type === 'td_tp_exam') parts.push(`[TD: ${r.ccText} | TP: ${r.tpText} | Exam: ${r.examText}${snap.rattrapageMode && r.ratText !== '—' ? ` | استدراك: ${r.ratText}` : ''}]`);
+        else parts.push(`[${r.ccLabel}: ${r.ccText} | Exam: ${r.examText}${snap.rattrapageMode && r.ratText !== '—' ? ` | استدراك: ${r.ratText}` : ''}]`);
+        if (r.contribText !== '—') parts.push(`(${r.contribText})`);
+        lines.push('• ' + parts.join(' '));
+      });
+      lines.push('────────────────────');
+      lines.push(`التاريخ: ${snap.dateStr}`);
+      return lines.join('\n');
+    }
+
+    function copyPlainTextSummary() {
+      copyTextSafe(buildPlainTextSummary(getReportSnapshot()), 'تم نسخ ملخص النقاط بنجاح', 'تعذر نسخ الملخص');
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function exportTranscriptPng() {
+      const snap = getReportSnapshot();
+      const width = 1100;
+      const headerH = 140;
+      const thH = 44;
+      const rowH = 46;
+      const footerH = 46;
+      const height = headerH + thH + Math.max(1, snap.rows.length) * rowH + footerH;
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, width, headerH);
+
+      ctx.direction = 'rtl';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 28px Cairo, system-ui, sans-serif';
+      ctx.fillText('GPA CALCULATOR — كشف النقاط التقديري', width - 40, 54);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 16px Cairo, system-ui, sans-serif';
+      ctx.fillText(`الوضعية: ${snap.stats.statusText}  •  الرصيد: ${snap.stats.earnedCredit}/${snap.stats.totalCredit}  •  التاريخ: ${snap.dateStr}`, width - 40, 96);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = snap.stats.gpa !== null && snap.stats.gpa >= 10 ? '#34d399' : '#fb7185';
+      ctx.font = '900 36px Cairo, system-ui, sans-serif';
+      ctx.fillText(`${snap.stats.gpa !== null ? snap.stats.gpa.toFixed(2) : '—'} / 20`, 40, 68);
+
+      const hasTriple = snap.rows.some(r => r.type === 'td_tp_exam');
+      const cols = snap.rattrapageMode
+        ? [
+            { label: 'المادة', w: hasTriple ? 0.23 : 0.28, align: 'right' },
+            { label: 'م', w: 0.06, align: 'center' },
+            { label: 'ر', w: 0.06, align: 'center' },
+            { label: 'TD / TP', w: hasTriple ? 0.19 : 0.13, align: 'center' },
+            { label: 'Exam', w: hasTriple ? 0.10 : 0.11, align: 'center' },
+            { label: 'استدراك', w: 0.12, align: 'center' },
+            { label: 'المعدل', w: 0.12, align: 'center' },
+            { label: 'المساهمة', w: 0.12, align: 'center' },
+          ]
+        : [
+            { label: 'المادة', w: hasTriple ? 0.29 : 0.34, align: 'right' },
+            { label: 'م', w: 0.07, align: 'center' },
+            { label: 'ر', w: 0.07, align: 'center' },
+            { label: 'TD / TP', w: hasTriple ? 0.19 : 0.14, align: 'center' },
+            { label: 'Exam', w: 0.12, align: 'center' },
+            { label: 'المعدل', w: 0.13, align: 'center' },
+            { label: 'المساهمة', w: 0.13, align: 'center' },
+          ];
+
+      let y = headerH;
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(0, y, width, thH);
+      let x = width - 20;
+      const innerW = width - 40;
+      ctx.fillStyle = '#334155';
+      ctx.font = '700 14px Cairo, system-ui, sans-serif';
+      cols.forEach(c => {
+        const cw = innerW * c.w;
+        ctx.textAlign = c.align;
+        ctx.fillText(c.label, c.align === 'right' ? x - 10 : x - cw / 2, y + thH / 2);
+        x -= cw;
+      });
+      y += thH;
+
+      snap.rows.forEach((r, idx) => {
+        ctx.fillStyle = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
+        ctx.fillRect(0, y, width, rowH);
+        const values = snap.rattrapageMode
+          ? [r.name, String(r.coeff), String(r.credit), r.ccDisplay, r.examText, r.ratText, r.avgText, r.contribText]
+          : [r.name, String(r.coeff), String(r.credit), r.ccDisplay, r.examText, r.avgText, r.contribText];
+        x = width - 20;
+        cols.forEach((c, ci) => {
+          const cw = innerW * c.w;
+          const isAvgCol = ci === cols.length - 2;
+          if (isAvgCol && r.finalAvg !== null) {
+            ctx.fillStyle = r.finalAvg >= 10 ? '#dcfce7' : '#fee2e2';
+            drawRoundedRect(ctx, x - cw + 16, y + 8, cw - 32, rowH - 16, 8);
+            ctx.fill();
+            ctx.fillStyle = r.finalAvg >= 10 ? '#166534' : '#991b1b';
+            ctx.font = '800 14px Cairo, system-ui, sans-serif';
+          } else {
+            ctx.fillStyle = '#0f172a';
+            ctx.font = ci === 0 ? '700 14px Cairo, system-ui, sans-serif' : '600 13px Cairo, system-ui, sans-serif';
+          }
+          ctx.textAlign = c.align;
+          ctx.fillText(values[ci], c.align === 'right' ? x - 10 : x - cw / 2, y + rowH / 2);
+          x -= cw;
+        });
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.beginPath(); ctx.moveTo(20, y + rowH); ctx.lineTo(width - 20, y + rowH); ctx.stroke();
+        y += rowH;
+      });
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 12px Cairo, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('تم الإنشاء بواسطة GPA CALCULATOR — حاسبة المعدل الجامعي (LMD)', width / 2, height - footerH / 2);
+
+      canvas.toBlob(blob => {
+        if (blob) {
+          downloadFileBlob(blob, 'كشف_النقاط_GPA.png');
+          showUndoToast('تم تحميل صورة كشف النقاط (PNG)', false);
+        }
+      }, 'image/png');
+    }
+
+    function handleDirectPrint() {
+      if (isSandboxedPreview()) {
+        document.getElementById('print-sandbox-note').classList.remove('hidden');
+        showUndoToast('نافذة المعاينة تمنع الطباعة المباشرة — حمّل PNG أو HTML', false);
+        return;
+      }
+      closePrintModal();
+      setTimeout(() => window.print(), 150);
+    }
+
+    // ==============================
+    // OG Preview Image Generator (1200x630)
+    // ==============================
+    function downloadOgImagePng() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 630;
+      const ctx = canvas.getContext('2d');
+
+      const bg = ctx.createLinearGradient(0, 0, 1200, 630);
+      bg.addColorStop(0, '#0b1120');
+      bg.addColorStop(1, '#111827');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1200, 630);
+
+      // Logo box
+      const lg = ctx.createLinearGradient(88, 175, 298, 385);
+      lg.addColorStop(0, '#2563EB');
+      lg.addColorStop(1, '#0891B2');
+      drawRoundedRect(ctx, 88, 195, 210, 210, 44);
+      ctx.fillStyle = lg;
+      ctx.fill();
+      drawRoundedRect(ctx, 124, 226, 138, 48, 12);
+      ctx.fillStyle = '#0f172a'; ctx.fill();
+      drawRoundedRect(ctx, 124, 290, 40, 36, 8);
+      ctx.fillStyle = '#7C3AED'; ctx.fill();
+      drawRoundedRect(ctx, 173, 290, 40, 36, 8);
+      ctx.fillStyle = '#0891B2'; ctx.fill();
+      drawRoundedRect(ctx, 222, 290, 40, 84, 8);
+      ctx.fillStyle = '#2563EB'; ctx.fill();
+      drawRoundedRect(ctx, 124, 338, 40, 36, 8);
+      ctx.fillStyle = '#e2e8f0'; ctx.fill();
+      drawRoundedRect(ctx, 173, 338, 40, 36, 8);
+      ctx.fillStyle = '#e2e8f0'; ctx.fill();
+
+      const rx = 1112;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'right';
+      ctx.direction = 'ltr';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 72px Cairo, system-ui, sans-serif';
+      ctx.fillText('GPA CALCULATOR', rx, 240);
+
+      ctx.direction = 'rtl';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '700 32px Cairo, system-ui, sans-serif';
+      ctx.fillText('حاسبة المعدل الجامعي', rx, 326);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 22px Cairo, system-ui, sans-serif';
+      ctx.fillText('نسب مرنة • استدراك Exam • مشاركة قائمة المواد • نسخ احتياطي', rx, 384);
+
+      const badges = [
+        { label: 'Exam', bg: '#2563EB', w: 112 },
+        { label: 'TD', bg: '#7C3AED', w: 90 },
+        { label: 'TP', bg: '#0891B2', w: 90 },
+        { label: 'TD+TP+Exam', bg: '#334155', w: 168 },
+      ];
+      let bx = rx;
+      ctx.direction = 'ltr';
+      ctx.textAlign = 'center';
+      ctx.font = '800 19px Cairo, system-ui, sans-serif';
+      badges.forEach(b => {
+        bx -= b.w;
+        drawRoundedRect(ctx, bx, 434, b.w, 48, 12);
+        ctx.fillStyle = b.bg;
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(b.label, bx + b.w / 2, 458);
+        bx -= 12;
+      });
+
+      canvas.toBlob(blob => {
+        if (blob) {
+          downloadFileBlob(blob, 'og-image.png');
+          showUndoToast('تم تحميل صورة معاينة الرابط (og-image.png)', false);
+        }
+      }, 'image/png');
+    }
+
+    document.getElementById('btn-print-header').addEventListener('click', openPrintModal);
+    document.getElementById('btn-print-toolbar').addEventListener('click', openPrintModal);
+    document.getElementById('close-print-modal').addEventListener('click', closePrintModal);
+    printModal.addEventListener('click', (e) => { if (e.target === printModal) closePrintModal(); });
+    document.getElementById('btn-export-png').addEventListener('click', exportTranscriptPng);
+    document.getElementById('btn-export-html').addEventListener('click', exportPrintableHtml);
+    document.getElementById('btn-copy-summary').addEventListener('click', copyPlainTextSummary);
+    document.getElementById('btn-do-print').addEventListener('click', handleDirectPrint);
+
+    // ==============================
+    // Share Module List & JSON Backup
+    // ==============================
+    const shareBackupModal = document.getElementById('share-backup-modal');
+    const sharedImportModal = document.getElementById('shared-import-modal');
+
+    function encodeModulesToBase64Url(list) {
+      const compact = list.map(m => ({ n: m.name, c: m.coeff, r: m.credit, t: m.type, wd: m.wTd, wp: m.wTp, we: m.wExam }));
+      const bytes = new TextEncoder().encode(JSON.stringify(compact));
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeModulesFromBase64Url(encoded) {
+      const padded = encoded.replace(/-/g, '+').replace(/_/g, '/');
+      const padLen = (4 - (padded.length % 4)) % 4;
+      const bin = atob(padded + '='.repeat(padLen));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const parsed = JSON.parse(new TextDecoder().decode(bytes));
+      if (!Array.isArray(parsed) || parsed.length === 0 || parsed.length > 60) throw new Error('Invalid list');
+      return parsed.map((item, idx) => normalizeModule({
+        id: 'm_' + Date.now() + '_' + idx,
+        name: item.n ?? item.name, coeff: item.c ?? item.coeff, credit: item.r ?? item.credit,
+        type: item.t ?? item.type, wTd: item.wd ?? item.wTd, wTp: item.wp ?? item.wTp, wExam: item.we ?? item.wExam,
+        cc: '', tp: '', exam: '', rattrapage: '',
+      }, idx));
+    }
+
+    function buildShareModulesLink() {
+      const encoded = encodeModulesToBase64Url(modules);
+      const isWeb = /^https?:$/i.test(window.location.protocol) && !isSandboxedPreview();
+      const base = isWeb ? (window.location.origin + window.location.pathname) : 'https://YOUR-SITE.netlify.app/';
+      return `${base}#modules=${encoded}`;
+    }
+
+    function openShareBackupModal() {
+      const linkInput = document.getElementById('share-link-input');
+      const sandboxNote = document.getElementById('share-sandbox-note');
+      const isWeb = /^https?:$/i.test(window.location.protocol) && !isSandboxedPreview();
+      sandboxNote.classList.toggle('hidden', isWeb);
+      linkInput.value = modules.length === 0 ? 'أضف مادة واحدة على الأقل لمشاركة القائمة' : buildShareModulesLink();
+      shareBackupModal.classList.remove('hidden');
+      shareBackupModal.classList.add('flex');
+    }
+
+    function closeShareBackupModal() {
+      shareBackupModal.classList.add('hidden');
+      shareBackupModal.classList.remove('flex');
+    }
+
+    function clearShareHashFromUrl() {
+      try {
+        if (window.location.hash.startsWith('#modules=')) {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      } catch {}
+    }
+
+    function closeSharedImportModal(clearHash = true) {
+      sharedImportModal.classList.add('hidden');
+      sharedImportModal.classList.remove('flex');
+      pendingSharedModules = null;
+      if (clearHash) clearShareHashFromUrl();
+    }
+
+    function checkIncomingShareLink() {
+      try {
+        const hash = window.location.hash || '';
+        if (!hash.startsWith('#modules=')) return;
+        const encoded = hash.slice('#modules='.length).trim();
+        if (!encoded) return;
+        const imported = decodeModulesFromBase64Url(encoded);
+        pendingSharedModules = imported;
+
+        const sumCoeff = imported.reduce((s, m) => s + m.coeff, 0);
+        const sumCredit = imported.reduce((s, m) => s + m.credit, 0);
+        document.getElementById('shared-import-meta').textContent = `${imported.length} مواد • مجموع المعاملات: ${sumCoeff} • مجموع الأرصدة: ${sumCredit}`;
+        document.getElementById('shared-import-list').innerHTML = imported.map(m => {
+          const wLabel = getWeightBadgeText(m) || (m.type === 'single_tp' ? 'TP 100%' : '40/60');
+          return `<div class="px-3 py-2 flex items-center justify-between gap-2"><span class="font-bold text-slate-900 dark:text-slate-100 truncate">${escapeHtml(m.name)}</span><span class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums shrink-0" dir="ltr">${escapeHtml(wLabel)} • م${m.coeff} • ر${m.credit}</span></div>`;
+        }).join('');
+
+        sharedImportModal.classList.remove('hidden');
+        sharedImportModal.classList.add('flex');
+      } catch {
+        clearShareHashFromUrl();
+        showUndoToast('رابط قائمة المواد غير صالح أو تالف', false);
+      }
+    }
+
+    function exportBackupJson() {
+      const today = new Date().toISOString().slice(0, 10);
+      const payload = { app: 'GPA CALCULATOR', version: 2, exportedAt: new Date().toISOString(), rattrapageMode, modules };
+      downloadFileBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }), `gpa_backup_${today}.json`);
+      showUndoToast('تم تحميل النسخة الاحتياطية (JSON)', false);
+    }
+
+    function handleBackupFileImport(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          const rawList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.modules) ? parsed.modules : null);
+          if (!rawList || rawList.length === 0) {
+            showUndoToast('ملف النسخة الاحتياطية فارغ أو غير صالح', false);
+            return;
+          }
+          const restored = rawList.map((m, i) => normalizeModule(m, i));
+          undoSnapshot = { modules: JSON.parse(JSON.stringify(modules)), label: `تم استرجاع ${restored.length} مواد من النسخة الاحتياطية` };
+          modules = restored;
+          if (typeof parsed?.rattrapageMode === 'boolean') {
+            rattrapageMode = parsed.rattrapageMode;
+            saveRattrapageMode();
+          }
+          saveModules();
+          renderAll();
+          closeShareBackupModal();
+          showUndoToast(undoSnapshot.label, true);
+        } catch {
+          showUndoToast('تعذر قراءة الملف — تأكد أنه ملف JSON صحيح', false);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    document.getElementById('btn-share-backup').addEventListener('click', openShareBackupModal);
+    document.getElementById('close-share-backup-modal').addEventListener('click', closeShareBackupModal);
+    shareBackupModal.addEventListener('click', (e) => { if (e.target === shareBackupModal) closeShareBackupModal(); });
+    document.getElementById('btn-copy-share-link').addEventListener('click', () => {
+      if (modules.length === 0) { showUndoToast('أضف مادة واحدة على الأقل قبل نسخ الرابط', false); return; }
+      copyTextSafe(document.getElementById('share-link-input').value, 'تم نسخ رابط مشاركة قائمة المواد (بدون نقاطك)');
+    });
+    document.getElementById('btn-export-json').addEventListener('click', exportBackupJson);
+    const importJsonInput = document.getElementById('import-json-input');
+    document.getElementById('btn-import-json').addEventListener('click', () => { importJsonInput.value = ''; importJsonInput.click(); });
+    importJsonInput.addEventListener('change', (e) => { const f = e.target.files?.[0]; if (f) handleBackupFileImport(f); });
+    document.getElementById('btn-cancel-shared-import').addEventListener('click', () => closeSharedImportModal(true));
+    document.getElementById('btn-confirm-shared-import').addEventListener('click', () => {
+      if (!pendingSharedModules) return;
+      undoSnapshot = { modules: JSON.parse(JSON.stringify(modules)), label: `تم استيراد قائمة مواد (${pendingSharedModules.length} مواد)` };
+      modules = pendingSharedModules;
+      pendingSharedModules = null;
+      saveModules();
+      clearShareHashFromUrl();
+      sharedImportModal.classList.add('hidden');
+      sharedImportModal.classList.remove('flex');
+      renderAll();
+      showUndoToast(undoSnapshot.label, true);
+    });
+    sharedImportModal.addEventListener('click', (e) => { if (e.target === sharedImportModal) closeSharedImportModal(true); });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!moduleModal.classList.contains('hidden')) closeModuleModal();
+        if (!rulesModal.classList.contains('hidden')) closeRules();
+        if (!printModal.classList.contains('hidden')) closePrintModal();
+        if (!shareBackupModal.classList.contains('hidden')) closeShareBackupModal();
+        if (!sharedImportModal.classList.contains('hidden')) closeSharedImportModal(true);
+      }
+    });
+
+    // ==============================
+    // App Initialization
+    // ==============================
+    initTheme();
+    renderAll();
+    checkIncomingShareLink();
+  </script>
+</body>
+</html>
