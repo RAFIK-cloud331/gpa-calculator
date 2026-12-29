@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gpa-calc-pwa-v6';
+const CACHE_NAME = 'gpa-calc-pwa-v7';
 
 // ملفات أساسية مطلوبة لعمل التطبيق دون إنترنت
 const CORE_ASSETS = [
@@ -8,12 +8,14 @@ const CORE_ASSETS = [
   '/gpa-calculator/icon.svg'
 ];
 
-// أيقونات PNG اختيارية تُخزَّن بهدوء دون تعطيل التثبيت إن لم تُرفع بعد
+// أيقونات ومكتبات خارجية تُخزَّن تلقائياً من أول زيارة ليعمل التطبيق بمظهره الكامل دون إنترنت
 const OPTIONAL_ASSETS = [
   '/gpa-calculator/icon-180.png',
   '/gpa-calculator/icon-192.png',
   '/gpa-calculator/icon-512.png',
-  '/gpa-calculator/icon-maskable-512.png'
+  '/gpa-calculator/icon-maskable-512.png',
+  'https://cdn.tailwindcss.com',
+  'https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap'
 ];
 
 const TRUSTED_CDNS = [
@@ -29,8 +31,8 @@ self.addEventListener('install', (event) => {
       await cache.addAll(CORE_ASSETS);
       await Promise.allSettled(
         OPTIONAL_ASSETS.map((url) =>
-          fetch(url)
-            .then((res) => (res && res.ok && res.status === 200 ? cache.put(url, res) : null))
+          fetch(url, { mode: url.startsWith('http') ? 'no-cors' : 'same-origin' })
+            .then((res) => (res && (res.ok || res.type === 'opaque') ? cache.put(url, res) : null))
             .catch(() => null)
         )
       );
