@@ -120,6 +120,16 @@
       color: #fda4af;
       border: 1px solid rgba(251, 113, 133, 0.32);
     }
+    .res-partial {
+      background-color: rgba(245, 158, 11, 0.12);
+      color: #b45309;
+      border: 1px solid rgba(245, 158, 11, 0.30);
+    }
+    .dark .res-partial {
+      background-color: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+      border: 1px solid rgba(251, 191, 36, 0.32);
+    }
     .res-neutral {
       background-color: #f1f5f9;
       color: #475569;
@@ -312,7 +322,7 @@
       </div>
 
       <span class="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-        <span>⚡ يتم الحساب تلقائياً فور إدخال النقاط</span>
+        <span>⚡ يتم الحساب تلقائياً فور إدخال أي نقطة</span>
       </span>
     </section>
 
@@ -455,6 +465,7 @@
         </div>
 
         <div class="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-800/40 text-slate-700 dark:text-slate-200 leading-relaxed space-y-1">
+          <p><strong>• الحساب الجزئي المباشر:</strong> عند إدخال نقطة واحدة فقط (مثل <span class="font-bold">TD</span> أو <span class="font-bold">Exam</span>)، تُحسب فوراً بنسبة وزنها وتُضاف مباشرةً إلى المعدل الفصلي دون انتظار باقي النقاط (مع إشارة <span class="font-bold text-amber-600 dark:text-amber-400">جزئي</span> حتى اكتمال الإدخال).</p>
           <p><strong>• المعدل الفصلي:</strong> مجموع <span class="tabular-nums">(معدل المادة × معاملها)</span> ÷ مجموع المعاملات الكلي (<span id="rules-total-coeffs" class="font-extrabold tabular-nums">16</span>) مباشرةً دون انتظار باقي المواد.</p>
           <p><strong>• مساهمة المادة:</strong> تُعرض بجانب المعدل بصيغة <span class="tabular-nums font-bold" dir="ltr">+X.XX</span> وتمثّل نصيب المادة من المعدل الفصلي.</p>
           <p><strong>• الاستدراك:</strong> يشمل علامة <span class="font-bold">Exam</span> فقط (بما فيها مواد <span class="font-bold">Exam 100%</span>)، ولا يوجد استدراك في نقاط <span class="font-bold">TD</span> أو <span class="font-bold">TP</span>.</p>
@@ -720,18 +731,19 @@
     const STORAGE_KEY = 'lmd_s3_calc_v2';
     const THEME_KEY = 'lmd_s3_theme';
     const RAT_MODE_KEY = 'lmd_s3_rat_mode';
+    const METROLOGY_MIGRATION_KEY = 'lmd_s3_metrology_exam_only_v1';
 
     const DEFAULT_MODULES = [
-      { id: 'm1',  name: 'Analyse 3',              coeff: 3, credit: 5, type: 'td_exam',   wTd: 40, wTp: 0,   wExam: 60, cc: '', tp: '', exam: '', rattrapage: '' },
-      { id: 'm2',  name: 'Mécanique des Fluides',  coeff: 2, credit: 4, type: 'td_exam',   wTd: 40, wTp: 0,   wExam: 60, cc: '', tp: '', exam: '', rattrapage: '' },
-      { id: 'm3',  name: 'Mécanique Rationnelle',  coeff: 2, credit: 4, type: 'td_exam',   wTd: 40, wTp: 0,   wExam: 60, cc: '', tp: '', exam: '', rattrapage: '' },
-      { id: 'm4',  name: 'Proba-Stat',             coeff: 2, credit: 4, type: 'td_exam',   wTd: 40, wTp: 0,   wExam: 60, cc: '', tp: '', exam: '', rattrapage: '' },
-      { id: 'm5',  name: 'Ondes et Vibrations',    coeff: 2, credit: 5, type: 'td_exam',   wTd: 40, wTp: 0,   wExam: 60, cc: '', tp: '', exam: '', rattrapage: '' },
-      { id: 'm6',  name: 'TP MDF',                 coeff: 1, credit: 2, type: 'single_tp', wTd: 0,  wTp: 100, wExam: 0,  cc: '', tp: '', exam: '', rattrapage: '' },
-      { id: 'm7',  name: 'TP OV',                  coeff: 1, credit: 1, type: 'single_tp', wTd: 0,  wTp: 100, wExam: 0,  cc: '', tp: '', exam: '', rattrapage: '' },
-      { id: 'm8',  name: 'Python',                 coeff: 1, credit: 2, type: 'tp_exam',   wTd: 0,  wTp: 40,  wExam: 60, cc: '', tp: '', exam: '', rattrapage: '' },
-      { id: 'm9',  name: 'Dessin Technique',       coeff: 1, credit: 2, type: 'single_tp', wTd: 0,  wTp: 100, wExam: 0,  cc: '', tp: '', exam: '', rattrapage: '' },
-      { id: 'm10', name: 'Métrologie',             coeff: 1, credit: 1, type: 'td_exam',   wTd: 40, wTp: 0,   wExam: 60, cc: '', tp: '', exam: '', rattrapage: '' },
+      { id: 'm1',  name: 'Analyse 3',              coeff: 3, credit: 5, type: 'td_exam',     wTd: 40, wTp: 0,   wExam: 60,  cc: '', tp: '', exam: '', rattrapage: '' },
+      { id: 'm2',  name: 'Mécanique des Fluides',  coeff: 2, credit: 4, type: 'td_exam',     wTd: 40, wTp: 0,   wExam: 60,  cc: '', tp: '', exam: '', rattrapage: '' },
+      { id: 'm3',  name: 'Mécanique Rationnelle',  coeff: 2, credit: 4, type: 'td_exam',     wTd: 40, wTp: 0,   wExam: 60,  cc: '', tp: '', exam: '', rattrapage: '' },
+      { id: 'm4',  name: 'Proba-Stat',             coeff: 2, credit: 4, type: 'td_exam',     wTd: 40, wTp: 0,   wExam: 60,  cc: '', tp: '', exam: '', rattrapage: '' },
+      { id: 'm5',  name: 'Ondes et Vibrations',    coeff: 2, credit: 5, type: 'td_exam',     wTd: 40, wTp: 0,   wExam: 60,  cc: '', tp: '', exam: '', rattrapage: '' },
+      { id: 'm6',  name: 'TP MDF',                 coeff: 1, credit: 2, type: 'single_tp',   wTd: 0,  wTp: 100, wExam: 0,   cc: '', tp: '', exam: '', rattrapage: '' },
+      { id: 'm7',  name: 'TP OV',                  coeff: 1, credit: 1, type: 'single_tp',   wTd: 0,  wTp: 100, wExam: 0,   cc: '', tp: '', exam: '', rattrapage: '' },
+      { id: 'm8',  name: 'Python',                 coeff: 1, credit: 2, type: 'tp_exam',     wTd: 0,  wTp: 40,  wExam: 60,  cc: '', tp: '', exam: '', rattrapage: '' },
+      { id: 'm9',  name: 'Dessin Technique',       coeff: 1, credit: 2, type: 'single_tp',   wTd: 0,  wTp: 100, wExam: 0,   cc: '', tp: '', exam: '', rattrapage: '' },
+      { id: 'm10', name: 'Métrologie',             coeff: 1, credit: 1, type: 'single_exam', wTd: 0,  wTp: 0,   wExam: 100, cc: '', tp: '', exam: '', rattrapage: '' },
     ];
 
     const VALID_TYPES = ['td_exam', 'tp_exam', 'td_tp_exam', 'single_tp', 'single_exam'];
@@ -832,7 +844,7 @@
     }
 
     // ==============================
-    // Persistence
+    // Persistence & One-time Migration
     // ==============================
     function normalizeModule(raw, idx) {
       let type = raw.type;
@@ -866,8 +878,27 @@
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed)) return parsed.map((m, i) => normalizeModule(m, i));
+          if (Array.isArray(parsed)) {
+            let list = parsed.map((m, i) => normalizeModule(m, i));
+            try {
+              if (localStorage.getItem(METROLOGY_MIGRATION_KEY) !== '1') {
+                let migrated = false;
+                list = list.map(m => {
+                  const lower = m.name.toLowerCase();
+                  if (m.id === 'm10' && (lower.includes('métrologie') || lower.includes('metrologie')) && m.type !== 'single_exam') {
+                    migrated = true;
+                    return { ...m, type: 'single_exam', wTd: 0, wTp: 0, wExam: 100, cc: '', tp: '' };
+                  }
+                  return m;
+                });
+                localStorage.setItem(METROLOGY_MIGRATION_KEY, '1');
+                if (migrated) localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+              }
+            } catch {}
+            return list;
+          }
         }
+        try { localStorage.setItem(METROLOGY_MIGRATION_KEY, '1'); } catch {}
       } catch (e) { console.warn('Storage load error:', e); }
       return JSON.parse(JSON.stringify(DEFAULT_MODULES));
     }
@@ -900,7 +931,7 @@
     });
 
     // ==============================
-    // Calculation Engine
+    // Calculation Engine (Immediate Partial Calculation)
     // ==============================
     function formatNeededHint(needed, prefix = 'للنجاح') {
       if (!Number.isFinite(needed)) return '';
@@ -926,6 +957,8 @@
 
       let initialAvg = null;
       let finalAvg = null;
+      let isComplete = false;
+      let isPartial = false;
       let hintCC = '';
       let hintTP = '';
       let hintExam = '';
@@ -937,11 +970,13 @@
         if (cc !== null && ccValid) {
           initialAvg = cc;
           finalAvg = cc;
+          isComplete = true;
         }
       } else if (mod.type === 'single_exam') {
         if (ex !== null && exValid) {
           initialAvg = ex;
           finalAvg = ex;
+          isComplete = true;
           if (initialAvg < 10) {
             if (rat !== null && ratValid) {
               if (rattrapageMode) {
@@ -966,6 +1001,7 @@
         if (hasCC && hasTP && hasEx) {
           initialAvg = cc * rTd + tp * rTp + ex * rEx;
           finalAvg = initialAvg;
+          isComplete = true;
           if (initialAvg < 10 && rEx > 0) {
             if (rat !== null && ratValid) {
               if (rattrapageMode) {
@@ -982,18 +1018,28 @@
               hintRat = formatNeededHint((10 - cc * rTd - tp * rTp) / rEx, 'استدراك');
             }
           }
-        } else if (hasCC && hasTP && ex === null && rEx > 0) {
-          hintExam = formatNeededHint((10 - cc * rTd - tp * rTp) / rEx);
-        } else if (hasCC && hasEx && tp === null && rTp > 0) {
-          hintTP = formatNeededHint((10 - cc * rTd - ex * rEx) / rTp);
-        } else if (hasTP && hasEx && cc === null && rTd > 0) {
-          hintCC = formatNeededHint((10 - tp * rTp - ex * rEx) / rTd);
+        } else {
+          if (hasCC || hasTP || hasEx) {
+            isPartial = true;
+            finalAvg = (hasCC ? cc * rTd : 0) + (hasTP ? tp * rTp : 0) + (hasEx ? ex * rEx : 0);
+          }
+          if (hasCC && hasTP && ex === null && rEx > 0) {
+            hintExam = formatNeededHint((10 - cc * rTd - tp * rTp) / rEx);
+          } else if (hasCC && hasEx && tp === null && rTp > 0) {
+            hintTP = formatNeededHint((10 - cc * rTd - ex * rEx) / rTp);
+          } else if (hasTP && hasEx && cc === null && rTd > 0) {
+            hintCC = formatNeededHint((10 - tp * rTp - ex * rEx) / rTd);
+          }
         }
       } else {
         const rCC = mod.type === 'tp_exam' ? rTp : rTd;
-        if (cc !== null && ccValid && ex !== null && exValid) {
+        const hasCC = cc !== null && ccValid;
+        const hasEx = ex !== null && exValid;
+
+        if (hasCC && hasEx) {
           initialAvg = ex * rEx + cc * rCC;
           finalAvg = initialAvg;
+          isComplete = true;
           if (initialAvg < 10 && rEx > 0) {
             if (rat !== null && ratValid) {
               if (rattrapageMode) {
@@ -1010,19 +1056,28 @@
               hintRat = formatNeededHint((10 - cc * rCC) / rEx, 'استدراك');
             }
           }
-        } else if (cc !== null && ccValid && ex === null && rEx > 0) {
-          hintExam = formatNeededHint((10 - cc * rCC) / rEx);
-        } else if (ex !== null && exValid && cc === null && rCC > 0) {
-          hintCC = formatNeededHint((10 - ex * rEx) / rCC);
+        } else if (hasCC) {
+          isPartial = true;
+          finalAvg = cc * rCC;
+          if (ex === null && rEx > 0) {
+            hintExam = formatNeededHint((10 - cc * rCC) / rEx);
+          }
+        } else if (hasEx) {
+          isPartial = true;
+          finalAvg = ex * rEx;
+          if (cc === null && rCC > 0) {
+            hintCC = formatNeededHint((10 - ex * rEx) / rCC);
+          }
         }
       }
 
-      return { ccValid, tpValid, exValid, ratValid, initialAvg, finalAvg, hintCC, hintTP, hintExam, hintRat, ratNote, usedRat };
+      return { ccValid, tpValid, exValid, ratValid, initialAvg, finalAvg, isComplete, isPartial, hintCC, hintTP, hintExam, hintRat, ratNote, usedRat };
     }
 
-    function resultPillClass(avg) {
+    function resultPillClass(avg, isPartial = false) {
       if (avg === null) return 'res-neutral';
-      return avg >= 10 ? 'res-pass' : 'res-fail';
+      if (avg >= 10) return 'res-pass';
+      return isPartial ? 'res-partial' : 'res-fail';
     }
 
     function formatContribution(avg, coeff, totalCoeff) {
@@ -1108,7 +1163,9 @@
         const weightBadge = getWeightBadgeText(mod);
 
         const avgText = calc.finalAvg !== null ? calc.finalAvg.toFixed(2) : '—';
-        const avgCls = resultPillClass(calc.finalAvg);
+        const showPartialBadge = calc.isPartial && calc.finalAvg !== null && calc.finalAvg < 10;
+        const avgCls = resultPillClass(calc.finalAvg, calc.isPartial);
+        const avgTitle = showPartialBadge ? 'حساب جزئي — النقطة الثانية لم تُدخل بعد' : '';
         const contribText = formatContribution(calc.finalAvg, mod.coeff, totalCoeff);
         const contribTitle = 'المساهمة في المعدل الفصلي = (المعدل × المعامل) ÷ مجموع المعاملات';
 
@@ -1215,9 +1272,10 @@
           ${rattrapageMode ? `<td data-rat-cell class="md:py-1 lg:py-1.5 md:px-2 text-center align-middle">${getRattrapageInnerHTML(mod, calc, false)}</td>` : ''}
           <td class="md:py-1 lg:py-1.5 md:px-2 text-center">
             <div class="inline-flex items-center justify-center gap-1.5">
-              <span data-avg-pill class="${avgCls} md:min-w-[54px] md:px-2 md:py-0.5 rounded-lg font-bold md:text-[13px] lg:text-[13.5px] tabular-nums text-center transition-colors">${avgText}</span>
+              <span data-avg-pill title="${avgTitle}" class="${avgCls} md:min-w-[54px] md:px-2 md:py-0.5 rounded-lg font-bold md:text-[13px] lg:text-[13.5px] tabular-nums text-center transition-colors">${avgText}</span>
               <span data-contrib title="${contribTitle}" class="md:text-[11px] lg:text-xs font-semibold tabular-nums text-slate-500 dark:text-slate-400 min-w-[36px] text-right" dir="ltr">${contribText}</span>
             </div>
+            <div data-partial-note class="text-[9px] leading-tight font-bold text-amber-600 dark:text-amber-400 mt-0.5 ${showPartialBadge ? '' : 'hidden'}">جزئي</div>
           </td>
           <td class="md:py-1 lg:py-1.5 md:px-2 text-center no-print">
             <div class="inline-flex items-center justify-center gap-0.5">${getActionButtonsHTML(mod.id)}</div>
@@ -1332,8 +1390,9 @@
               ${weightBadge ? `<span class="text-[9.5px] font-semibold text-slate-400 dark:text-slate-500 tabular-nums shrink-0" dir="ltr">${escapeHtml(weightBadge)}</span>` : ''}
             </div>
             <div class="flex items-center gap-1 shrink-0">
+              <span data-partial-note class="text-[9px] font-bold text-amber-600 dark:text-amber-400 ${showPartialBadge ? '' : 'hidden'}">جزئي</span>
               <span data-contrib title="${contribTitle}" class="text-[10px] font-bold tabular-nums text-slate-500 dark:text-slate-400" dir="ltr">${contribText}</span>
-              <span data-avg-pill class="${avgCls} min-w-[46px] px-1.5 py-0.5 rounded-lg font-extrabold text-xs tabular-nums text-center">${avgText}</span>
+              <span data-avg-pill title="${avgTitle}" class="${avgCls} min-w-[46px] px-1.5 py-0.5 rounded-lg font-extrabold text-xs tabular-nums text-center">${avgText}</span>
               <div class="flex items-center no-print">${getActionButtonsHTML(mod.id, true)}</div>
             </div>
           </div>
@@ -1352,7 +1411,9 @@
       const calc = computeModule(mod);
       const totalCoeff = modules.reduce((s, m) => s + m.coeff, 0);
       const avgText = calc.finalAvg !== null ? calc.finalAvg.toFixed(2) : '—';
-      const avgCls = resultPillClass(calc.finalAvg);
+      const showPartialBadge = calc.isPartial && calc.finalAvg !== null && calc.finalAvg < 10;
+      const avgCls = resultPillClass(calc.finalAvg, calc.isPartial);
+      const avgTitle = showPartialBadge ? 'حساب جزئي — النقطة الثانية لم تُدخل بعد' : '';
       const contribText = formatContribution(calc.finalAvg, mod.coeff, totalCoeff);
 
       document.querySelectorAll(`[data-row-id="${modId}"], [data-card-id="${modId}"]`).forEach(container => {
@@ -1360,10 +1421,14 @@
         const pill = container.querySelector('[data-avg-pill]');
         if (pill) {
           pill.textContent = avgText;
+          pill.title = avgTitle;
           pill.className = isMobile
             ? `${avgCls} min-w-[46px] px-1.5 py-0.5 rounded-lg font-extrabold text-xs tabular-nums text-center`
             : `${avgCls} md:min-w-[54px] md:px-2 md:py-0.5 rounded-lg font-bold md:text-[13px] lg:text-[13.5px] tabular-nums text-center transition-colors`;
         }
+        const partialNote = container.querySelector('[data-partial-note]');
+        if (partialNote) partialNote.classList.toggle('hidden', !showPartialBadge);
+
         const contrib = container.querySelector('[data-contrib]');
         if (contrib) contrib.textContent = contribText;
 
@@ -1424,6 +1489,7 @@
       const totalCoeff = modules.reduce((s, m) => s + m.coeff, 0);
       const totalCredit = modules.reduce((s, m) => s + m.credit, 0);
       let enteredCount = 0;
+      let completeCount = 0;
       let passedCount = 0;
       let enteredCoeff = 0;
       let weightedSum = 0;
@@ -1436,19 +1502,38 @@
         const c = computeModule(m);
         if (c.finalAvg !== null) {
           enteredCount++;
-          enteredCoeff += m.coeff;
           weightedSum += c.finalAvg * m.coeff;
           initialWeightedSum += (c.initialAvg !== null ? c.initialAvg : c.finalAvg) * m.coeff;
+          if (c.isComplete) {
+            completeCount++;
+            enteredCoeff += m.coeff;
+          } else {
+            const rTd = (m.wTd || 0) / 100;
+            const rTp = (m.wTp || 0) / 100;
+            const rEx = (m.wExam || 0) / 100;
+            const ccParsed = parseGrade(m.cc);
+            const tpParsed = parseGrade(m.tp);
+            const exParsed = parseGrade(m.exam);
+            const ccOk = ccParsed !== null && isValidGrade(ccParsed);
+            const tpOk = tpParsed !== null && isValidGrade(tpParsed);
+            const exOk = exParsed !== null && isValidGrade(exParsed);
+            let enteredRatio = 0;
+            if (m.type === 'td_tp_exam') enteredRatio = (ccOk ? rTd : 0) + (tpOk ? rTp : 0) + (exOk ? rEx : 0);
+            else if (m.type === 'td_exam') enteredRatio = (ccOk ? rTd : 0) + (exOk ? rEx : 0);
+            else if (m.type === 'tp_exam') enteredRatio = (ccOk ? rTp : 0) + (exOk ? rEx : 0);
+            enteredCoeff += m.coeff * enteredRatio;
+          }
           if (c.finalAvg >= 10) {
             passedCount++;
             directCredit += m.credit;
-          } else {
+          } else if (c.isComplete) {
             below10Count++;
             if (!firstBelow10Id) firstBelow10Id = m.id;
           }
         }
       });
 
+      enteredCoeff = Math.round(enteredCoeff * 100) / 100;
       const gpa = enteredCount > 0 && totalCoeff > 0 ? weightedSum / totalCoeff : null;
       const initialGpa = enteredCount > 0 && totalCoeff > 0 ? initialWeightedSum / totalCoeff : null;
       const ratDiff = (rattrapageMode && gpa !== null && initialGpa !== null) ? (gpa - initialGpa) : 0;
@@ -1460,8 +1545,8 @@
         if (gpa >= 10) {
           statusText = (passedCount === modules.length) ? 'ناجح' : 'ناجح بالتعويض';
           statusType = 'pass';
-        } else if (enteredCount < modules.length) {
-          statusText = `قيد الإدخال (${enteredCount}/${modules.length})`;
+        } else if (completeCount < modules.length) {
+          statusText = `قيد الإدخال (${completeCount}/${modules.length})`;
           statusType = 'fail';
         } else {
           statusText = 'مؤجل / استدراك';
@@ -1469,7 +1554,7 @@
         }
       }
 
-      return { totalCoeff, totalCredit, enteredCount, passedCount, enteredCoeff, gpa, initialGpa, ratDiff, earnedCredit, statusText, statusType, below10Count, firstBelow10Id };
+      return { totalCoeff, totalCredit, enteredCount, completeCount, passedCount, enteredCoeff, gpa, initialGpa, ratDiff, earnedCredit, statusText, statusType, below10Count, firstBelow10Id };
     }
 
     function updateSummary() {
@@ -1943,6 +2028,7 @@
           examText: mod.type === 'single_tp' ? '—' : exNorm,
           ratText: mod.type === 'single_tp' ? 'لا يوجد' : ratNorm,
           usedRat: calc.usedRat,
+          isPartial: calc.isPartial && calc.finalAvg !== null && calc.finalAvg < 10,
           finalAvg: calc.finalAvg,
           avgText: calc.finalAvg !== null ? calc.finalAvg.toFixed(2) : '—',
           contribText: formatContribution(calc.finalAvg, mod.coeff, st.totalCoeff),
@@ -1957,7 +2043,7 @@
       const bodyRows = snap.rows.map(r => {
         const pillCls = r.finalAvg === null
           ? 'text-slate-500 bg-slate-100'
-          : (r.finalAvg >= 10 ? 'text-emerald-700 bg-emerald-50' : 'text-rose-700 bg-rose-50');
+          : (r.finalAvg >= 10 ? 'text-emerald-700 bg-emerald-50' : (r.isPartial ? 'text-amber-700 bg-amber-50' : 'text-rose-700 bg-rose-50'));
         let tdTpHtml = `${escapeHtml(r.ccText)} <span class="text-[9px] text-slate-400">${r.ccLabel}</span>`;
         if (r.type === 'single_exam') tdTpHtml = '—';
         else if (r.type === 'td_tp_exam') tdTpHtml = `<span dir="ltr">${escapeHtml(r.ccText)} <span class="text-[9px] text-slate-400">TD</span> / ${escapeHtml(r.tpText)} <span class="text-[9px] text-slate-400">TP</span></span>`;
@@ -1969,7 +2055,7 @@
             <td class="py-1.5 px-1.5 text-center tabular-nums text-slate-700">${tdTpHtml}</td>
             <td class="py-1.5 px-1.5 text-center tabular-nums text-slate-700">${escapeHtml(r.examText)}</td>
             ${snap.rattrapageMode ? `<td class="py-1.5 px-1.5 text-center tabular-nums ${r.usedRat ? 'text-emerald-700 font-bold' : 'text-slate-600'}">${escapeHtml(r.ratText)}</td>` : ''}
-            <td class="py-1.5 px-1.5 text-center"><span class="inline-block min-w-[44px] px-1.5 py-0.5 rounded font-bold tabular-nums ${pillCls}">${r.avgText}</span></td>
+            <td class="py-1.5 px-1.5 text-center"><span class="inline-block min-w-[44px] px-1.5 py-0.5 rounded font-bold tabular-nums ${pillCls}">${r.avgText}</span>${r.isPartial ? ' <span class="text-[9px] text-amber-700 font-bold">جزئي</span>' : ''}</td>
             <td class="py-1.5 px-1.5 text-center tabular-nums text-slate-500" dir="ltr">${r.contribText}</td>
           </tr>
         `;
@@ -2016,7 +2102,9 @@
     function exportPrintableHtml() {
       const snap = getReportSnapshot();
       const rowsHtml = snap.rows.map(r => {
-        const bg = r.finalAvg === null ? '#f1f5f9;color:#475569' : (r.finalAvg >= 10 ? '#dcfce7;color:#166534' : '#fee2e2;color:#991b1b');
+        const bg = r.finalAvg === null
+          ? '#f1f5f9;color:#475569'
+          : (r.finalAvg >= 10 ? '#dcfce7;color:#166534' : (r.isPartial ? '#fef3c7;color:#92400e' : '#fee2e2;color:#991b1b'));
         let tdTpHtml = `${escapeHtml(r.ccText)} <small style="color:#64748b;">(${r.ccLabel})</small>`;
         if (r.type === 'single_exam') tdTpHtml = '—';
         else if (r.type === 'td_tp_exam') tdTpHtml = `<span dir="ltr">${escapeHtml(r.ccText)} TD / ${escapeHtml(r.tpText)} TP</span>`;
@@ -2025,7 +2113,7 @@
             <td style="text-align:right;font-weight:700;">${escapeHtml(r.name)}${r.weightBadge ? ` <small style="color:#64748b;" dir="ltr">(${escapeHtml(r.weightBadge)})</small>` : ''}</td>
             <td>${r.coeff}</td><td>${r.credit}</td><td>${tdTpHtml}</td><td>${escapeHtml(r.examText)}</td>
             ${snap.rattrapageMode ? `<td>${escapeHtml(r.ratText)}</td>` : ''}
-            <td><span class="avg-pill" style="background:${bg};">${r.avgText}</span></td>
+            <td><span class="avg-pill" style="background:${bg};">${r.avgText}</span>${r.isPartial ? ' <small style="color:#b45309;font-weight:700;">جزئي</small>' : ''}</td>
             <td dir="ltr" style="color:#475569;font-weight:600;">${r.contribText}</td>
           </tr>`;
       }).join('');
@@ -2056,7 +2144,7 @@
         '────────────────────',
       ];
       snap.rows.forEach(r => {
-        const parts = [`${r.name} (م${r.coeff}، ر${r.credit}): ${r.avgText}`];
+        const parts = [`${r.name} (م${r.coeff}، ر${r.credit}): ${r.avgText}${r.isPartial ? ' (جزئي)' : ''}`];
         if (r.type === 'single_tp') parts.push(`[TP: ${r.ccText}]`);
         else if (r.type === 'single_exam') parts.push(`[Exam: ${r.examText}${snap.rattrapageMode && r.ratText !== '—' ? ` | استدراك: ${r.ratText}` : ''}]`);
         else if (r.type === 'td_tp_exam') parts.push(`[TD: ${r.ccText} | TP: ${r.tpText} | Exam: ${r.examText}${snap.rattrapageMode && r.ratText !== '—' ? ` | استدراك: ${r.ratText}` : ''}]`);
@@ -2157,18 +2245,19 @@
       snap.rows.forEach((r, idx) => {
         ctx.fillStyle = idx % 2 === 1 ? '#f8fafc' : '#ffffff';
         ctx.fillRect(0, y, width, rowH);
+        const avgDisplay = r.isPartial ? `${r.avgText} *` : r.avgText;
         const values = snap.rattrapageMode
-          ? [r.name, String(r.coeff), String(r.credit), r.ccDisplay, r.examText, r.ratText, r.avgText, r.contribText]
-          : [r.name, String(r.coeff), String(r.credit), r.ccDisplay, r.examText, r.avgText, r.contribText];
+          ? [r.name, String(r.coeff), String(r.credit), r.ccDisplay, r.examText, r.ratText, avgDisplay, r.contribText]
+          : [r.name, String(r.coeff), String(r.credit), r.ccDisplay, r.examText, avgDisplay, r.contribText];
         x = width - 20;
         cols.forEach((c, ci) => {
           const cw = innerW * c.w;
           const isAvgCol = ci === cols.length - 2;
           if (isAvgCol && r.finalAvg !== null) {
-            ctx.fillStyle = r.finalAvg >= 10 ? '#dcfce7' : '#fee2e2';
+            ctx.fillStyle = r.finalAvg >= 10 ? '#dcfce7' : (r.isPartial ? '#fef3c7' : '#fee2e2');
             drawRoundedRect(ctx, x - cw + 16, y + 8, cw - 32, rowH - 16, 8);
             ctx.fill();
-            ctx.fillStyle = r.finalAvg >= 10 ? '#166534' : '#991b1b';
+            ctx.fillStyle = r.finalAvg >= 10 ? '#166534' : (r.isPartial ? '#92400e' : '#991b1b');
             ctx.font = '800 14px Cairo, system-ui, sans-serif';
           } else {
             ctx.fillStyle = '#0f172a';
@@ -2183,10 +2272,17 @@
         y += rowH;
       });
 
+      const hasAnyPartial = snap.rows.some(r => r.isPartial);
       ctx.fillStyle = '#64748b';
       ctx.font = '600 12px Cairo, system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('تم الإنشاء بواسطة GPA CALCULATOR — حاسبة المعدل الجامعي (LMD)', width / 2, height - footerH / 2);
+      ctx.fillText(
+        hasAnyPartial
+          ? '* معدل جزئي (نقطة واحدة مُدخلة فقط)  •  GPA CALCULATOR — حاسبة المعدل الجامعي (LMD)'
+          : 'تم الإنشاء بواسطة GPA CALCULATOR — حاسبة المعدل الجامعي (LMD)',
+        width / 2,
+        height - footerH / 2
+      );
 
       canvas.toBlob(blob => {
         if (blob) {
