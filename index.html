@@ -465,7 +465,7 @@
         </div>
 
         <div class="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-800/40 text-slate-700 dark:text-slate-200 leading-relaxed space-y-1">
-          <p><strong>• الحساب الجزئي المباشر:</strong> عند إدخال نقطة واحدة فقط (مثل <span class="font-bold">TD</span> أو <span class="font-bold">Exam</span>)، تُحسب فوراً بنسبة وزنها وتُضاف مباشرةً إلى المعدل الفصلي دون انتظار باقي النقاط (مع إشارة <span class="font-bold text-amber-600 dark:text-amber-400">جزئي</span> حتى اكتمال الإدخال).</p>
+          <p><strong>• الحساب الجزئي المباشر:</strong> عند إدخال نقطة واحدة فقط (مثل <span class="font-bold">TD</span> أو <span class="font-bold">Exam</span>)، تُحتسب النقطة الفارغة <strong class="tabular-nums">0</strong> تلقائياً وتُضاف مساهمتها فوراً إلى معدل المادة والمعدل الفصلي دون انتظار باقي النقاط (مع إشارة <span class="font-bold text-amber-600 dark:text-amber-400">جزئي</span> حتى اكتمال الإدخال).</p>
           <p><strong>• المعدل الفصلي:</strong> مجموع <span class="tabular-nums">(معدل المادة × معاملها)</span> ÷ مجموع المعاملات الكلي (<span id="rules-total-coeffs" class="font-extrabold tabular-nums">16</span>) مباشرةً دون انتظار باقي المواد.</p>
           <p><strong>• مساهمة المادة:</strong> تُعرض بجانب المعدل بصيغة <span class="tabular-nums font-bold" dir="ltr">+X.XX</span> وتمثّل نصيب المادة من المعدل الفصلي.</p>
           <p><strong>• الاستدراك:</strong> يشمل علامة <span class="font-bold">Exam</span> فقط (بما فيها مواد <span class="font-bold">Exam 100%</span>)، ولا يوجد استدراك في نقاط <span class="font-bold">TD</span> أو <span class="font-bold">TP</span>.</p>
@@ -731,7 +731,7 @@
     const STORAGE_KEY = 'lmd_s3_calc_v2';
     const THEME_KEY = 'lmd_s3_theme';
     const RAT_MODE_KEY = 'lmd_s3_rat_mode';
-    const METROLOGY_MIGRATION_KEY = 'lmd_s3_metrology_exam_only_v1';
+    const METROLOGY_MIGRATION_KEY = 'lmd_s3_metrology_exam_only_v2';
 
     const DEFAULT_MODULES = [
       { id: 'm1',  name: 'Analyse 3',              coeff: 3, credit: 5, type: 'td_exam',     wTd: 40, wTp: 0,   wExam: 60,  cc: '', tp: '', exam: '', rattrapage: '' },
@@ -884,8 +884,9 @@
               if (localStorage.getItem(METROLOGY_MIGRATION_KEY) !== '1') {
                 let migrated = false;
                 list = list.map(m => {
-                  const lower = m.name.toLowerCase();
-                  if (m.id === 'm10' && (lower.includes('métrologie') || lower.includes('metrologie')) && m.type !== 'single_exam') {
+                  const lower = m.name.trim().toLowerCase();
+                  // تحويل Métrologie إلى Exam 100% فقط تلقائياً للبيانات المحفوظة سابقاً
+                  if ((lower.includes('métrologie') || lower.includes('metrologie')) && m.type !== 'single_exam') {
                     migrated = true;
                     return { ...m, type: 'single_exam', wTd: 0, wTp: 0, wExam: 100, cc: '', tp: '' };
                   }
@@ -1057,14 +1058,16 @@
             }
           }
         } else if (hasCC) {
+          // احتساب النقطة الفارغة (Exam) كـ 0 تلقائياً وإضافة المساهمة فوراً
           isPartial = true;
-          finalAvg = cc * rCC;
+          finalAvg = cc * rCC + 0 * rEx;
           if (ex === null && rEx > 0) {
             hintExam = formatNeededHint((10 - cc * rCC) / rEx);
           }
         } else if (hasEx) {
+          // احتساب النقطة الفارغة (TD/TP) كـ 0 تلقائياً وإضافة المساهمة فوراً
           isPartial = true;
-          finalAvg = ex * rEx;
+          finalAvg = ex * rEx + 0 * rCC;
           if (cc === null && rCC > 0) {
             hintCC = formatNeededHint((10 - ex * rEx) / rCC);
           }
@@ -1163,9 +1166,9 @@
         const weightBadge = getWeightBadgeText(mod);
 
         const avgText = calc.finalAvg !== null ? calc.finalAvg.toFixed(2) : '—';
-        const showPartialBadge = calc.isPartial && calc.finalAvg !== null && calc.finalAvg < 10;
+        const showPartialBadge = calc.isPartial && calc.finalAvg !== null;
         const avgCls = resultPillClass(calc.finalAvg, calc.isPartial);
-        const avgTitle = showPartialBadge ? 'حساب جزئي — النقطة الثانية لم تُدخل بعد' : '';
+        const avgTitle = showPartialBadge ? 'حساب جزئي — العلامة غير المُدخلة تُحتسب 0 مؤقتاً' : '';
         const contribText = formatContribution(calc.finalAvg, mod.coeff, totalCoeff);
         const contribTitle = 'المساهمة في المعدل الفصلي = (المعدل × المعامل) ÷ مجموع المعاملات';
 
@@ -1411,9 +1414,9 @@
       const calc = computeModule(mod);
       const totalCoeff = modules.reduce((s, m) => s + m.coeff, 0);
       const avgText = calc.finalAvg !== null ? calc.finalAvg.toFixed(2) : '—';
-      const showPartialBadge = calc.isPartial && calc.finalAvg !== null && calc.finalAvg < 10;
+      const showPartialBadge = calc.isPartial && calc.finalAvg !== null;
       const avgCls = resultPillClass(calc.finalAvg, calc.isPartial);
-      const avgTitle = showPartialBadge ? 'حساب جزئي — النقطة الثانية لم تُدخل بعد' : '';
+      const avgTitle = showPartialBadge ? 'حساب جزئي — العلامة غير المُدخلة تُحتسب 0 مؤقتاً' : '';
       const contribText = formatContribution(calc.finalAvg, mod.coeff, totalCoeff);
 
       document.querySelectorAll(`[data-row-id="${modId}"], [data-card-id="${modId}"]`).forEach(container => {
@@ -2028,7 +2031,7 @@
           examText: mod.type === 'single_tp' ? '—' : exNorm,
           ratText: mod.type === 'single_tp' ? 'لا يوجد' : ratNorm,
           usedRat: calc.usedRat,
-          isPartial: calc.isPartial && calc.finalAvg !== null && calc.finalAvg < 10,
+          isPartial: calc.isPartial && calc.finalAvg !== null,
           finalAvg: calc.finalAvg,
           avgText: calc.finalAvg !== null ? calc.finalAvg.toFixed(2) : '—',
           contribText: formatContribution(calc.finalAvg, mod.coeff, st.totalCoeff),
