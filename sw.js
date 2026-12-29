@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gpa-calc-pwa-v3';
+const CACHE_NAME = 'gpa-calc-pwa-v4';
 const ASSETS_TO_CACHE = [
   '/gpa-calculator/',
   '/gpa-calculator/index.html',
