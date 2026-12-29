@@ -2,10 +2,10 @@
 <html lang="ar" dir="rtl" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>GPA CALCULATOR — حاسبة المعدل الجامعي</title>
   <meta name="description" content="حاسبة المعدل الجامعي (LMD) لجميع التخصصات والسداسيات: تدعم حساب TD/TP/Exam بنسب مرنة، المواد الثلاثية، الاستدراك، مشاركة قائمة المواد، والنسخ الاحتياطي." />
-  <meta name="theme-color" content="#0b1120" />
+  <meta name="theme-color" id="meta-theme-color" content="#0b1120" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -21,13 +21,15 @@
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="GPA CALCULATOR — حاسبة المعدل الجامعي" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="GPA CALCULATOR — حاسبة المعدل الجامعي" />
   <meta name="twitter:description" content="حاسبة معدل جامعي شاملة لجميع التخصصات والسداسيات (LMD)." />
   <meta name="twitter:image" content="https://rafik-cloud331.github.io/gpa-calculator/og-image.png" />
 
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,8 +49,81 @@
   </script>
   <style>
     * { box-sizing: border-box; }
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
     body {
       font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* تحسين استجابة اللمس على أجهزة iOS */
+    button, a, input, label {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* الهوامش الآمنة لشريط الرأس والشريط السفلي والتنبيهات على iPhone */
+    .app-header {
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+    @media (display-mode: standalone) {
+      /* الحفاظ على وضوح الساعة والبطارية البيضاء في الوضع الفاتح عند التثبيت كتطبيق على iPhone */
+      html:not(.dark) .app-header::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: env(safe-area-inset-top, 0px);
+        background-color: #0b1120;
+        z-index: 60;
+        pointer-events: none;
+      }
+    }
+    .app-main {
+      padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+      padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+    }
+    @media (min-width: 768px) {
+      .app-main {
+        padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
+        padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+      }
+    }
+    .sticky-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+    .toast-safe {
+      bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+    }
+    .modal-overlay-safe {
+      padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+      padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+      padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+    }
+    .modal-scroll {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    /* منع الزوم التلقائي المزعج في Safari على iPhone عند التركيز على حقول الإدخال */
+    @media (max-width: 767px) {
+      input[type="text"]:not([readonly]),
+      input[type="number"],
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+      input[type="text"]:not([readonly])::placeholder,
+      input[type="number"]::placeholder {
+        font-size: 12px !important;
+      }
     }
 
     /* Card surfaces */
@@ -162,12 +237,13 @@
       body { background: #ffffff !important; color: #0f172a !important; padding-bottom: 0 !important; }
       .no-print { display: none !important; }
       .print-only { display: block !important; }
+      .app-header::before { display: none !important; }
       .card-surface { border-color: #cbd5e1 !important; box-shadow: none !important; background: #ffffff !important; }
       .print-input { background: #ffffff !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
     }
   </style>
 </head>
-<body class="bg-slate-50 dark:bg-[#0b1120] text-slate-900 dark:text-slate-100 min-h-screen pb-20 transition-colors duration-200">
+<body class="bg-slate-50 dark:bg-[#0b1120] text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
   <!-- Print-only Header -->
   <div class="print-only hidden p-4 mb-4 border-b-2 border-slate-800 text-center">
@@ -176,7 +252,7 @@
   </div>
 
   <!-- Top Header -->
-  <header class="card-surface border-x-0 border-t-0 sticky top-0 z-30 no-print">
+  <header class="app-header card-surface border-x-0 border-t-0 sticky top-0 z-30 no-print">
     <div class="max-w-[1120px] mx-auto px-3 md:px-5 h-12 md:h-14 flex items-center justify-between gap-2">
       <!-- Logo & Brand -->
       <div class="flex items-center gap-2.5 min-w-0" dir="ltr">
@@ -225,7 +301,7 @@
   </header>
 
   <!-- Main Content -->
-  <main class="max-w-[1120px] mx-auto px-3 md:px-5 pt-3 md:pt-4 space-y-3">
+  <main class="app-main max-w-[1120px] mx-auto pt-3 md:pt-4 space-y-3">
 
     <!-- KPI Summary Cards -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-2 md:gap-3">
@@ -372,7 +448,7 @@
   </main>
 
   <!-- Undo Toast -->
-  <div id="undo-toast" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-40 hidden w-[92%] max-w-sm rounded-xl bg-slate-900 dark:bg-slate-800 text-white shadow-2xl border border-slate-700 overflow-hidden no-print">
+  <div id="undo-toast" class="toast-safe fixed left-1/2 -translate-x-1/2 z-40 hidden w-[92%] max-w-sm rounded-xl bg-slate-900 dark:bg-slate-800 text-white shadow-2xl border border-slate-700 overflow-hidden no-print">
     <div class="px-3 py-2.5 flex items-center justify-between gap-2 text-xs">
       <span id="undo-toast-msg" class="font-semibold truncate"></span>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -388,7 +464,7 @@
   </div>
 
   <!-- Sticky Bottom Result Bar -->
-  <div id="sticky-bar" class="fixed bottom-0 inset-x-0 z-30 card-surface border-x-0 border-b-0 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] no-print">
+  <div id="sticky-bar" class="sticky-safe fixed bottom-0 inset-x-0 z-30 card-surface border-x-0 border-b-0 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] no-print">
     <div class="max-w-[1120px] mx-auto px-3 md:px-5 h-12 md:h-[52px] flex items-center justify-between gap-2">
       <!-- GPA -->
       <div class="flex items-center gap-1.5 md:gap-2 shrink-0">
@@ -416,8 +492,8 @@
   </div>
 
   <!-- Rules Modal -->
-  <div id="rules-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4 no-print">
-    <div class="card-surface rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5">
+  <div id="rules-modal" class="modal-overlay-safe fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm no-print">
+    <div class="modal-scroll card-surface rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5">
       <div class="flex items-center justify-between mb-3.5">
         <h3 class="text-base font-extrabold text-slate-900 dark:text-white">طريقة الحساب والقواعد المعتمدة</h3>
         <button id="close-rules-modal" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="إغلاق">
@@ -470,15 +546,15 @@
           <p><strong>• مساهمة المادة:</strong> تُعرض بجانب المعدل بصيغة <span class="tabular-nums font-bold" dir="ltr">+X.XX</span> وتمثّل نصيب المادة من المعدل الفصلي.</p>
           <p><strong>• الاستدراك:</strong> يشمل علامة <span class="font-bold">Exam</span> فقط (بما فيها مواد <span class="font-bold">Exam 100%</span>)، ولا يوجد استدراك في نقاط <span class="font-bold">TD</span> أو <span class="font-bold">TP</span>.</p>
           <p><strong>• تلميحات النجاح والاستدراك:</strong> مقرّبة تلقائياً للأعلى لأقرب ربع نقطة (<span class="tabular-nums font-bold">0.25</span>).</p>
-          <p><strong>• التخزين:</strong> تُحفظ جميع نقاطك وموادك محلياً على متصفحك تلقائياً، ويمكنك أخذ نسخة احتياطية <span class="font-bold">JSON</span> من زر «مشاركة / حفظ».</p>
+          <p><strong>• التخزين والتثبيت:</strong> تُحفظ نقاطك محلياً في المتصفح (ويمكنك أخذ نسخة <span class="font-bold">JSON</span> من زر «مشاركة / حفظ»). للتثبيت على <strong>iPhone</strong>: افتح في Safari ثم <strong>مشاركة ← إضافة إلى الشاشة الرئيسية</strong>.</p>
         </div>
       </div>
     </div>
   </div>
 
   <!-- Reusable Add / Edit Module Modal -->
-  <div id="module-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4 no-print">
-    <div class="card-surface rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5">
+  <div id="module-modal" class="modal-overlay-safe fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm no-print">
+    <div class="modal-scroll card-surface rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5">
       <div class="flex items-center justify-between mb-4">
         <h3 id="module-modal-title" class="text-base font-extrabold text-slate-900 dark:text-white">إضافة مادة جديدة</h3>
         <button id="close-module-modal" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="إغلاق">
@@ -490,18 +566,18 @@
         <div>
           <label for="modal-name" class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-200">اسم المادة</label>
           <input type="text" id="modal-name" required placeholder="مثال: Thermodynamique"
-            class="input-neutral w-full h-9 px-3 rounded-xl text-sm font-semibold transition" />
+            class="input-neutral w-full h-10 px-3 rounded-xl text-sm font-semibold transition" />
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label for="modal-coeff" class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-200">المعامل</label>
             <input type="number" id="modal-coeff" min="1" max="20" step="1" value="1" required
-              class="input-neutral w-full h-9 px-3 rounded-xl text-sm font-bold tabular-nums text-center transition" />
+              class="input-neutral w-full h-10 px-3 rounded-xl text-sm font-bold tabular-nums text-center transition" />
           </div>
           <div>
             <label for="modal-credit" class="block text-xs font-bold mb-1 text-slate-700 dark:text-slate-200">الرصيد</label>
             <input type="number" id="modal-credit" min="0" max="30" step="1" value="1" required
-              class="input-neutral w-full h-9 px-3 rounded-xl text-sm font-bold tabular-nums text-center transition" />
+              class="input-neutral w-full h-10 px-3 rounded-xl text-sm font-bold tabular-nums text-center transition" />
           </div>
         </div>
         <div>
@@ -578,21 +654,21 @@
                 <span class="badge-td text-[9px] px-1.5 py-0.5 rounded">TD</span><span>%</span>
               </label>
               <input type="number" id="modal-w-td" min="0" max="100" step="1" value="40"
-                class="input-neutral w-full h-8 px-2 rounded-lg text-xs font-bold tabular-nums text-center" />
+                class="input-neutral w-full h-9 px-2 rounded-lg text-xs font-bold tabular-nums text-center" />
             </div>
             <div id="modal-wtp-wrap" class="hidden">
               <label for="modal-w-tp" class="flex items-center gap-1 text-[10.5px] font-bold text-slate-600 dark:text-slate-300 mb-1">
                 <span class="badge-tp text-[9px] px-1.5 py-0.5 rounded">TP</span><span>%</span>
               </label>
               <input type="number" id="modal-w-tp" min="0" max="100" step="1" value="0"
-                class="input-neutral w-full h-8 px-2 rounded-lg text-xs font-bold tabular-nums text-center" />
+                class="input-neutral w-full h-9 px-2 rounded-lg text-xs font-bold tabular-nums text-center" />
             </div>
             <div id="modal-wexam-wrap">
               <label for="modal-w-exam" class="flex items-center gap-1 text-[10.5px] font-bold text-slate-600 dark:text-slate-300 mb-1">
                 <span class="badge-exam text-[9px] px-1.5 py-0.5 rounded">Exam</span><span>%</span>
               </label>
               <input type="number" id="modal-w-exam" min="0" max="100" step="1" value="60"
-                class="input-neutral w-full h-8 px-2 rounded-lg text-xs font-bold tabular-nums text-center" />
+                class="input-neutral w-full h-9 px-2 rounded-lg text-xs font-bold tabular-nums text-center" />
             </div>
           </div>
           <p id="modal-weights-err" class="hidden text-[10.5px] font-bold text-rose-500">يجب أن يكون مجموع النسب 100% بالضبط.</p>
@@ -607,8 +683,8 @@
   </div>
 
   <!-- Share Modules Link & JSON Backup/Restore Modal -->
-  <div id="share-backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3 sm:p-4 no-print">
-    <div class="card-surface rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 space-y-4">
+  <div id="share-backup-modal" class="modal-overlay-safe fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm no-print">
+    <div class="modal-scroll card-surface rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div>
           <h3 class="text-base font-extrabold text-slate-900 dark:text-white">مشاركة القائمة والنسخ الاحتياطي</h3>
@@ -650,7 +726,7 @@
           </span>
           <div>
             <h4 class="text-xs font-extrabold text-slate-900 dark:text-white">حفظ واسترجاع نسخة احتياطية (JSON)</h4>
-            <p class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">احفظ جميع موادك ونقاطك في ملف صغير لنقلها بين الهاتف والحاسوب أو حمايتها من الضياع.</p>
+            <p class="text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">احفظ جميع موادك ونقاطك في ملف صغير لنقلها بين الهاتف والحاسوب أو حمايتها من الضياع (مهم لمستخدمي iPhone).</p>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -667,8 +743,8 @@
   </div>
 
   <!-- Shared Import Confirmation Modal -->
-  <div id="shared-import-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3 sm:p-4 no-print">
-    <div class="card-surface rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 space-y-3.5">
+  <div id="shared-import-modal" class="modal-overlay-safe fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm no-print">
+    <div class="modal-scroll card-surface rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 space-y-3.5">
       <div>
         <h3 class="text-base font-extrabold text-slate-900 dark:text-white">استيراد قائمة مواد مشتركة</h3>
         <p id="shared-import-meta" class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1"></p>
@@ -685,7 +761,7 @@
   </div>
 
   <!-- Reset Default Confirmation Modal -->
-  <div id="reset-default-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3 sm:p-4 no-print">
+  <div id="reset-default-modal" class="modal-overlay-safe fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm no-print">
     <div class="card-surface rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-3.5">
       <div>
         <h3 class="text-base font-extrabold text-slate-900 dark:text-white">استعادة القائمة الافتراضية</h3>
@@ -701,8 +777,8 @@
   </div>
 
   <!-- Print & Export Modal -->
-  <div id="print-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3 sm:p-4 no-print">
-    <div class="card-surface rounded-2xl shadow-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-5 space-y-4">
+  <div id="print-modal" class="modal-overlay-safe fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm no-print">
+    <div class="modal-scroll card-surface rounded-2xl shadow-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-5 space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div>
           <h3 class="text-base font-extrabold text-slate-900 dark:text-white">طباعة وتصدير كشف النقاط</h3>
@@ -885,7 +961,6 @@
                 let migrated = false;
                 list = list.map(m => {
                   const lower = m.name.trim().toLowerCase();
-                  // تحويل Métrologie إلى Exam 100% فقط تلقائياً للبيانات المحفوظة سابقاً
                   if ((lower.includes('métrologie') || lower.includes('metrologie')) && m.type !== 'single_exam') {
                     migrated = true;
                     return { ...m, type: 'single_exam', wTd: 0, wTp: 0, wExam: 100, cc: '', tp: '' };
@@ -917,17 +992,24 @@
     }
 
     // ==============================
-    // Theme
+    // Theme & Safari Status Bar Sync
     // ==============================
+    function syncThemeColorMeta(isDark) {
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', isDark ? '#0b1120' : '#f8fafc');
+    }
+
     function initTheme() {
       let saved = null;
       try { saved = localStorage.getItem(THEME_KEY); } catch {}
       const isDark = saved ? saved === 'dark' : true;
       document.documentElement.classList.toggle('dark', isDark);
+      syncThemeColorMeta(isDark);
     }
 
     document.getElementById('btn-theme').addEventListener('click', () => {
       const isDark = document.documentElement.classList.toggle('dark');
+      syncThemeColorMeta(isDark);
       try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch {}
     });
 
@@ -1058,14 +1140,12 @@
             }
           }
         } else if (hasCC) {
-          // احتساب النقطة الفارغة (Exam) كـ 0 تلقائياً وإضافة المساهمة فوراً
           isPartial = true;
           finalAvg = cc * rCC + 0 * rEx;
           if (ex === null && rEx > 0) {
             hintExam = formatNeededHint((10 - cc * rCC) / rEx);
           }
         } else if (hasEx) {
-          // احتساب النقطة الفارغة (TD/TP) كـ 0 تلقائياً وإضافة المساهمة فوراً
           isPartial = true;
           finalAvg = ex * rEx + 0 * rCC;
           if (cc === null && rCC > 0) {
@@ -1089,7 +1169,7 @@
     }
 
     function getActionButtonsHTML(id, compact = false) {
-      const cls = compact ? 'p-1' : 'p-1.5';
+      const cls = compact ? 'p-1.5' : 'p-1.5';
       const iconCls = compact ? 'w-3.5 h-3.5' : 'w-4 h-4';
       return `
         <button type="button" data-edit-id="${escapeHtml(id)}" class="${cls} rounded-lg text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="تعديل المادة" aria-label="تعديل">
@@ -1111,7 +1191,7 @@
       if (calc.initialAvg >= 10) {
         return isMobile ? '' : `<span class="text-[10.5px] font-semibold text-emerald-600/80 dark:text-emerald-400/80">غير معني</span>`;
       }
-      const h = isMobile ? 'h-8 pl-14 text-xs' : 'md:h-8 lg:h-[34px] pl-[3.6rem] md:text-[13px]';
+      const h = isMobile ? 'h-9 pl-14 text-base' : 'md:h-8 lg:h-[34px] pl-[3.6rem] md:text-[13px]';
       return `
         <div>
           <div class="relative">
@@ -1286,9 +1366,9 @@
         `;
         tbody.appendChild(tr);
 
-        // ---- Mobile Card ----
+        // ---- Mobile Card (h-9 & 16px text to prevent iOS Safari auto-zoom) ----
         const card = document.createElement('div');
-        card.className = 'p-2 space-y-1.5';
+        card.className = 'p-2.5 space-y-1.5';
         card.dataset.cardId = mod.id;
 
         let mobileInputs = '';
@@ -1299,7 +1379,7 @@
                 <div class="relative">
                   <input type="text" inputmode="decimal" data-grade-input data-id="${escapeHtml(mod.id)}" data-field="cc"
                     value="${escapeHtml(mod.cc)}" placeholder="TP"
-                    class="print-input input-neutral ${calc.ccValid ? '' : 'input-invalid'} w-full h-8 pl-11 pr-2 rounded-lg text-center font-semibold text-xs tabular-nums transition" />
+                    class="print-input input-neutral ${calc.ccValid ? '' : 'input-invalid'} w-full h-9 pl-12 pr-2 rounded-lg text-center font-semibold text-base tabular-nums transition" />
                   <span class="badge-tp absolute left-1.5 top-1/2 -translate-y-1/2 text-[10px] font-bold px-2 py-0.5 rounded pointer-events-none">TP</span>
                 </div>
                 <p data-err="cc" class="text-[9.5px] leading-tight text-rose-500 text-center font-semibold ${calc.ccValid ? 'hidden' : ''}">0 - 20</p>
@@ -1313,7 +1393,7 @@
                 <div class="relative">
                   <input type="text" inputmode="decimal" data-grade-input data-id="${escapeHtml(mod.id)}" data-field="exam"
                     value="${escapeHtml(mod.exam)}" placeholder="Exam"
-                    class="print-input input-neutral ${calc.exValid ? '' : 'input-invalid'} w-full h-8 pl-12 pr-2 rounded-lg text-center font-semibold text-xs tabular-nums transition" />
+                    class="print-input input-neutral ${calc.exValid ? '' : 'input-invalid'} w-full h-9 pl-14 pr-2 rounded-lg text-center font-semibold text-base tabular-nums transition" />
                   <span class="badge-exam absolute left-1.5 top-1/2 -translate-y-1/2 text-[10px] font-bold px-1.5 py-0.5 rounded pointer-events-none">Exam</span>
                 </div>
                 <p data-err="exam" class="text-[9.5px] leading-tight text-rose-500 text-center font-semibold ${calc.exValid ? 'hidden' : ''}">0 - 20</p>
@@ -1328,7 +1408,7 @@
                 <div class="relative">
                   <input type="text" inputmode="decimal" data-grade-input data-id="${escapeHtml(mod.id)}" data-field="cc"
                     value="${escapeHtml(mod.cc)}" placeholder="TD"
-                    class="print-input input-neutral ${calc.ccValid ? '' : 'input-invalid'} w-full h-8 pl-[1.9rem] pr-1 rounded-lg text-center font-semibold text-[11.5px] tabular-nums transition" />
+                    class="print-input input-neutral ${calc.ccValid ? '' : 'input-invalid'} w-full h-9 pl-[2.05rem] pr-1 rounded-lg text-center font-semibold text-base tabular-nums transition" />
                   <span class="badge-td absolute left-1 top-1/2 -translate-y-1/2 text-[9px] font-bold px-1 py-0.5 rounded pointer-events-none">TD</span>
                 </div>
                 <p data-hint="cc" class="text-[9px] leading-tight text-slate-500 dark:text-slate-400 text-center font-medium mt-0.5 ${calc.hintCC ? '' : 'hidden'}">${calc.hintCC}</p>
@@ -1338,7 +1418,7 @@
                 <div class="relative">
                   <input type="text" inputmode="decimal" data-grade-input data-id="${escapeHtml(mod.id)}" data-field="tp"
                     value="${escapeHtml(mod.tp)}" placeholder="TP"
-                    class="print-input input-neutral ${calc.tpValid ? '' : 'input-invalid'} w-full h-8 pl-[1.9rem] pr-1 rounded-lg text-center font-semibold text-[11.5px] tabular-nums transition" />
+                    class="print-input input-neutral ${calc.tpValid ? '' : 'input-invalid'} w-full h-9 pl-[2.05rem] pr-1 rounded-lg text-center font-semibold text-base tabular-nums transition" />
                   <span class="badge-tp absolute left-1 top-1/2 -translate-y-1/2 text-[9px] font-bold px-1 py-0.5 rounded pointer-events-none">TP</span>
                 </div>
                 <p data-hint="tp" class="text-[9px] leading-tight text-slate-500 dark:text-slate-400 text-center font-medium mt-0.5 ${calc.hintTP ? '' : 'hidden'}">${calc.hintTP}</p>
@@ -1348,7 +1428,7 @@
                 <div class="relative">
                   <input type="text" inputmode="decimal" data-grade-input data-id="${escapeHtml(mod.id)}" data-field="exam"
                     value="${escapeHtml(mod.exam)}" placeholder="Exam"
-                    class="print-input input-neutral ${calc.exValid ? '' : 'input-invalid'} w-full h-8 pl-[2.45rem] pr-1 rounded-lg text-center font-semibold text-[11.5px] tabular-nums transition" />
+                    class="print-input input-neutral ${calc.exValid ? '' : 'input-invalid'} w-full h-9 pl-[2.55rem] pr-1 rounded-lg text-center font-semibold text-base tabular-nums transition" />
                   <span class="badge-exam absolute left-1 top-1/2 -translate-y-1/2 text-[8.5px] font-bold px-1 py-0.5 rounded pointer-events-none">Exam</span>
                 </div>
                 <p data-hint="exam" class="text-[9px] leading-tight text-slate-500 dark:text-slate-400 text-center font-medium mt-0.5 ${calc.hintExam ? '' : 'hidden'}">${calc.hintExam}</p>
@@ -1364,7 +1444,7 @@
                 <div class="relative">
                   <input type="text" inputmode="decimal" data-grade-input data-id="${escapeHtml(mod.id)}" data-field="cc"
                     value="${escapeHtml(mod.cc)}" placeholder="${ccLabel}"
-                    class="print-input input-neutral ${calc.ccValid ? '' : 'input-invalid'} w-full h-8 pl-10 pr-2 rounded-lg text-center font-semibold text-xs tabular-nums transition" />
+                    class="print-input input-neutral ${calc.ccValid ? '' : 'input-invalid'} w-full h-9 pl-11 pr-2 rounded-lg text-center font-semibold text-base tabular-nums transition" />
                   <span class="${ccBadge} absolute left-1.5 top-1/2 -translate-y-1/2 text-[10px] font-bold px-1.5 py-0.5 rounded pointer-events-none">${ccLabel}</span>
                 </div>
                 <p data-hint="cc" class="text-[9.5px] leading-tight text-slate-500 dark:text-slate-400 text-center font-medium mt-0.5 ${calc.hintCC ? '' : 'hidden'}">${calc.hintCC}</p>
@@ -1374,7 +1454,7 @@
                 <div class="relative">
                   <input type="text" inputmode="decimal" data-grade-input data-id="${escapeHtml(mod.id)}" data-field="exam"
                     value="${escapeHtml(mod.exam)}" placeholder="Exam"
-                    class="print-input input-neutral ${calc.exValid ? '' : 'input-invalid'} w-full h-8 pl-12 pr-2 rounded-lg text-center font-semibold text-xs tabular-nums transition" />
+                    class="print-input input-neutral ${calc.exValid ? '' : 'input-invalid'} w-full h-9 pl-12 pr-2 rounded-lg text-center font-semibold text-base tabular-nums transition" />
                   <span class="badge-exam absolute left-1.5 top-1/2 -translate-y-1/2 text-[10px] font-bold px-1.5 py-0.5 rounded pointer-events-none">Exam</span>
                 </div>
                 <p data-hint="exam" class="text-[9.5px] leading-tight text-slate-500 dark:text-slate-400 text-center font-medium mt-0.5 ${calc.hintExam ? '' : 'hidden'}">${calc.hintExam}</p>
@@ -2303,85 +2383,6 @@
       }
       closePrintModal();
       setTimeout(() => window.print(), 150);
-    }
-
-    // ==============================
-    // OG Preview Image Generator (1200x630)
-    // ==============================
-    function downloadOgImagePng() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1200;
-      canvas.height = 630;
-      const ctx = canvas.getContext('2d');
-
-      const bg = ctx.createLinearGradient(0, 0, 1200, 630);
-      bg.addColorStop(0, '#0b1120');
-      bg.addColorStop(1, '#111827');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, 1200, 630);
-
-      // Logo box
-      const lg = ctx.createLinearGradient(88, 175, 298, 385);
-      lg.addColorStop(0, '#2563EB');
-      lg.addColorStop(1, '#0891B2');
-      drawRoundedRect(ctx, 88, 195, 210, 210, 44);
-      ctx.fillStyle = lg;
-      ctx.fill();
-      drawRoundedRect(ctx, 124, 226, 138, 48, 12);
-      ctx.fillStyle = '#0f172a'; ctx.fill();
-      drawRoundedRect(ctx, 124, 290, 40, 36, 8);
-      ctx.fillStyle = '#7C3AED'; ctx.fill();
-      drawRoundedRect(ctx, 173, 290, 40, 36, 8);
-      ctx.fillStyle = '#0891B2'; ctx.fill();
-      drawRoundedRect(ctx, 222, 290, 40, 84, 8);
-      ctx.fillStyle = '#2563EB'; ctx.fill();
-      drawRoundedRect(ctx, 124, 338, 40, 36, 8);
-      ctx.fillStyle = '#e2e8f0'; ctx.fill();
-      drawRoundedRect(ctx, 173, 338, 40, 36, 8);
-      ctx.fillStyle = '#e2e8f0'; ctx.fill();
-
-      const rx = 1112;
-      ctx.textBaseline = 'middle';
-      ctx.textAlign = 'right';
-      ctx.direction = 'ltr';
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '900 72px Cairo, system-ui, sans-serif';
-      ctx.fillText('GPA CALCULATOR', rx, 240);
-
-      ctx.direction = 'rtl';
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '700 32px Cairo, system-ui, sans-serif';
-      ctx.fillText('حاسبة المعدل الجامعي', rx, 326);
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '600 22px Cairo, system-ui, sans-serif';
-      ctx.fillText('نسب مرنة • استدراك Exam • مشاركة قائمة المواد • نسخ احتياطي', rx, 384);
-
-      const badges = [
-        { label: 'Exam', bg: '#2563EB', w: 112 },
-        { label: 'TD', bg: '#7C3AED', w: 90 },
-        { label: 'TP', bg: '#0891B2', w: 90 },
-        { label: 'TD+TP+Exam', bg: '#334155', w: 168 },
-      ];
-      let bx = rx;
-      ctx.direction = 'ltr';
-      ctx.textAlign = 'center';
-      ctx.font = '800 19px Cairo, system-ui, sans-serif';
-      badges.forEach(b => {
-        bx -= b.w;
-        drawRoundedRect(ctx, bx, 434, b.w, 48, 12);
-        ctx.fillStyle = b.bg;
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(b.label, bx + b.w / 2, 458);
-        bx -= 12;
-      });
-
-      canvas.toBlob(blob => {
-        if (blob) {
-          downloadFileBlob(blob, 'og-image.png');
-          showUndoToast('تم تحميل صورة معاينة الرابط (og-image.png)', false);
-        }
-      }, 'image/png');
     }
 
     document.getElementById('btn-print-header').addEventListener('click', openPrintModal);
